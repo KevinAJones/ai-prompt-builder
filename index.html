@@ -1,0 +1,2457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Mindshare · AI Prompt Builder for Real Estate</title>
+<style>
+/* ============================================================
+   AI Prompt Builder — Mindshare-inspired dashboard
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #0A1628;
+  --bg-surface: #0F1E36;
+  --bg-card: #142844;
+  --bg-card-hover: #1A3052;
+  --bg-input: #0B1A30;
+  --border: #1F3556;
+  --border-strong: #2A4670;
+  --text: #F7F4ED;
+  --text-muted: #9AAEC8;
+  --text-dim: #6B7F99;
+  --gold: #C9A961;
+  --gold-bright: #E0BF75;
+  --gold-dim: #8E7642;
+  --accent-blue: #5B8DEF;
+  --success: #4ADE80;
+  --danger: #F87171;
+  --shadow-lg: 0 24px 60px -12px rgba(0,0,0,0.5);
+  --shadow-md: 0 8px 24px -8px rgba(0,0,0,0.4);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-lg: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  height: 100%;
+  overflow: hidden;
+}
+
+#root { height: 100vh; }
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; padding: 0; }
+input, textarea, select { font-family: inherit; }
+
+/* ===== Top Bar ===== */
+.topbar {
+  height: 64px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 24px;
+  position: relative;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.brand-logo {
+  width: 38px; height: 38px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+  display: flex; align-items: center; justify-content: center;
+  color: var(--bg);
+  font-weight: 800;
+  font-size: 18px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  box-shadow: 0 4px 14px -4px rgba(201,169,97,0.4);
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-text small { font-weight: 500; font-size: 11px; color: var(--text-muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+.topbar-divider { width: 1px; height: 28px; background: var(--border); }
+
+.model-tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+}
+.model-tab {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+  position: relative;
+}
+.model-tab:hover { color: var(--text); background: var(--bg-card); }
+.model-tab.active {
+  background: var(--bg-card);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+.model-glyph {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 11px;
+  color: white;
+  flex-shrink: 0;
+}
+.model-tab .model-name { font-weight: 600; }
+.model-tab .model-sub { font-size: 11px; color: var(--text-dim); font-weight: 400; }
+
+.topbar-spacer { flex: 1; }
+
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+  position: relative;
+}
+.icon-btn:hover { background: var(--bg-card); color: var(--text); }
+.icon-btn.active { background: var(--bg-card); color: var(--gold); }
+
+.profile-chip {
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px 14px 6px 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  transition: all 0.15s;
+}
+.profile-chip:hover { border-color: var(--border-strong); }
+.profile-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-dim));
+  color: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+}
+.profile-chip-text { font-size: 13px; font-weight: 500; }
+
+/* ===== App Shell ===== */
+.shell {
+  display: grid;
+  grid-template-columns: 280px 1fr 480px;
+  height: calc(100vh - 64px);
+  overflow: hidden;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 20px 14px;
+}
+.sidebar-section { margin-bottom: 24px; }
+.sidebar-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0 12px 10px;
+}
+
+.framework-pill {
+  display: flex; flex-direction: column;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+  width: 100%;
+  margin-bottom: 4px;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+.framework-pill:hover { background: var(--bg-card); }
+.framework-pill.active {
+  background: var(--bg-card);
+  border-color: var(--gold-dim);
+  box-shadow: inset 0 0 0 1px rgba(201,169,97,0.2);
+}
+.framework-pill-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--text);
+}
+.framework-pill.active .framework-pill-name { color: var(--gold-bright); }
+.framework-pill-tag { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+.cat-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  width: 100%;
+  text-align: left;
+  font-size: 13px;
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+}
+.cat-item:hover { background: var(--bg-card); color: var(--text); }
+.cat-item.active {
+  background: var(--bg-card);
+  color: var(--text);
+  font-weight: 500;
+}
+.cat-item.active::before {
+  content: ''; width: 3px; height: 16px;
+  background: var(--gold);
+  border-radius: 2px;
+  margin-right: -3px;
+}
+.cat-icon {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  background: var(--bg-card);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.cat-item.active .cat-icon { background: rgba(201,169,97,0.15); color: var(--gold); }
+
+/* ===== Main editor ===== */
+.editor {
+  overflow-y: auto;
+  padding: 28px 36px 80px;
+  background: var(--bg);
+}
+
+.editor-header { margin-bottom: 28px; }
+.editor-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.editor-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 6px;
+}
+.editor-sub { font-size: 14px; color: var(--text-muted); }
+
+.controls-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.control-group {
+  flex: 1;
+  min-width: 180px;
+}
+.control-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+  margin-bottom: 6px;
+}
+.control-select {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 13px;
+  appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'><path d='M3 4.5L6 7.5L9 4.5' stroke='%239AAEC8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.control-select:hover { border-color: var(--border-strong); }
+.control-select:focus { outline: none; border-color: var(--gold-dim); }
+
+/* Form fields */
+.field-block {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-bottom: 14px;
+  transition: border-color 0.15s;
+}
+.field-block:focus-within { border-color: var(--border-strong); }
+.field-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 8px;
+  gap: 12px;
+}
+.field-label {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.field-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(201,169,97,0.15);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.field-required { color: var(--gold); margin-left: 2px; }
+.field-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.field-textarea {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+.field-textarea:hover { border-color: var(--border-strong); }
+.field-textarea:focus { outline: none; border-color: var(--gold-dim); box-shadow: 0 0 0 3px rgba(201,169,97,0.1); }
+.field-textarea::placeholder { color: var(--text-dim); }
+
+.field-toolbar {
+  display: flex; gap: 6px; margin-top: 8px;
+  flex-wrap: wrap;
+}
+.var-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 4px 8px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-muted);
+  transition: all 0.15s;
+}
+.var-chip:hover { border-color: var(--gold-dim); color: var(--gold-bright); background: rgba(201,169,97,0.05); }
+
+/* ===== Picker dropdown ===== */
+.picker-wrap { position: relative; display: inline-block; margin-bottom: 10px; }
+.picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+.picker-trigger:hover { color: var(--gold-bright); border-color: var(--gold-dim); background: rgba(201,169,97,0.05); }
+.picker-count {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--gold);
+  color: var(--bg);
+  font-weight: 700;
+  font-size: 10px;
+  min-width: 16px; height: 16px;
+  padding: 0 5px;
+  border-radius: 8px;
+  margin-left: 4px;
+}
+.picker-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 420px;
+  max-width: calc(100vw - 60px);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  box-shadow: var(--shadow-lg);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  max-height: 480px;
+  animation: slideUp 0.18s ease;
+}
+.picker-head {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.picker-head-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text);
+}
+.picker-head-sub {
+  font-size: 11px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+.picker-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 8px;
+}
+.picker-option {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  gap: 10px;
+  align-items: flex-start;
+  transition: background 0.12s;
+}
+.picker-option:hover { background: var(--bg-input); }
+.picker-option.sel { background: rgba(201,169,97,0.08); }
+.picker-check {
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--border-strong);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background: var(--bg-input);
+}
+.picker-option.sel .picker-check {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg);
+}
+.picker-option-text { flex: 1; min-width: 0; }
+.picker-option-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.35;
+}
+.picker-option-desc {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.picker-other {
+  padding: 10px 10px 8px;
+  margin-top: 4px;
+  border-top: 1px dashed var(--border);
+}
+.picker-other-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+.picker-other-input {
+  width: 100%;
+  padding: 8px 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 12px;
+  transition: border-color 0.15s;
+}
+.picker-other-input:focus { outline: none; border-color: var(--gold-dim); }
+.picker-foot {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ===== Preview panel ===== */
+.preview {
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.preview-head {
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.preview-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  display: flex; align-items: center; gap: 10px;
+}
+.live-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(74,222,128,0.2);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(74,222,128,0.2); }
+  50% { box-shadow: 0 0 0 6px rgba(74,222,128,0.05); }
+}
+.preview-meta {
+  display: flex; gap: 8px; align-items: center;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.preview-stat {
+  padding: 3px 8px;
+  background: var(--bg-card);
+  border-radius: 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+}
+
+.preview-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+.preview-pre {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  margin: 0;
+  background: transparent;
+}
+.preview-pre .tag-open, .preview-pre .tag-close { color: var(--gold); font-weight: 600; }
+.preview-pre .heading { color: var(--gold-bright); font-weight: 700; }
+.preview-pre .var { color: var(--accent-blue); font-weight: 500; background: rgba(91,141,239,0.1); padding: 0 2px; border-radius: 2px; }
+.preview-pre .empty { color: var(--text-dim); font-style: italic; }
+
+.preview-actions {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.btn {
+  padding: 11px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.15s ease;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.btn-primary {
+  background: var(--gold);
+  color: var(--bg);
+}
+.btn-primary:hover { background: var(--gold-bright); transform: translateY(-1px); box-shadow: 0 6px 20px -6px rgba(201,169,97,0.5); }
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border-strong); background: var(--bg-card); }
+
+/* ===== Modals / Drawers ===== */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 12, 24, 0.7);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  width: 90%;
+  max-width: 640px;
+  max-height: 85vh;
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  box-shadow: var(--shadow-lg);
+  animation: slideUp 0.25s ease;
+}
+.modal-large { max-width: 880px; }
+.modal-head {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.modal-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+.modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  flex: 1;
+}
+.modal-foot {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex; justify-content: flex-end; gap: 10px;
+}
+
+/* Form inputs in modals */
+.form-row { margin-bottom: 16px; }
+.form-row label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.form-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 14px;
+  transition: border-color 0.15s;
+}
+.form-input:focus { outline: none; border-color: var(--gold-dim); box-shadow: 0 0 0 3px rgba(201,169,97,0.1); }
+
+/* History list */
+.history-item {
+  padding: 14px 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+  display: flex; gap: 12px; align-items: flex-start;
+  transition: border-color 0.15s;
+  cursor: pointer;
+}
+.history-item:hover { border-color: var(--border-strong); }
+.history-item-content { flex: 1; min-width: 0; }
+.history-item-title {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.history-item-meta {
+  font-size: 12px;
+  color: var(--text-dim);
+  display: flex; gap: 10px;
+}
+.history-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.empty-state-icon {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  background: var(--bg-input);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 14px;
+  color: var(--text-dim);
+}
+
+/* Toast */
+.toast-stack {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+}
+.toast {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px;
+  box-shadow: var(--shadow-md);
+  animation: slideUp 0.25s ease;
+  min-width: 240px;
+}
+.toast-icon {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Examples grid */
+.example-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.example-card {
+  padding: 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+  transition: all 0.15s;
+  cursor: pointer;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.example-card:hover { border-color: var(--gold-dim); transform: translateY(-1px); }
+.example-card-cat {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+.example-card-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+}
+.example-card-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Improve modal */
+.improve-result {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.diff-add { color: var(--success); }
+.diff-rm { color: var(--danger); text-decoration: line-through; opacity: 0.6; }
+
+/* Token bar */
+.token-bar {
+  height: 4px;
+  background: var(--bg-input);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.token-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+  transition: width 0.3s ease;
+}
+.token-fill.over { background: var(--danger); }
+
+/* Star btn */
+.star-btn { color: var(--text-dim); transition: color 0.15s; }
+.star-btn.active { color: var(--gold); }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+/* Mobile responsiveness */
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 240px 1fr 400px; }
+  .editor { padding: 24px 24px 80px; }
+}
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .preview { display: none; }
+  .topbar { padding: 0 16px; gap: 12px; overflow-x: auto; }
+}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+window.addEventListener('error', (e) => {
+  if (e.message && e.message.includes('ResizeObserver')) {
+    e.stopImmediatePropagation();
+    e.preventDefault();
+  }
+});
+</script>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script>
+// ============================================================
+// AI Prompt Builder - Data Layer
+// Categories, frameworks, model adapters, starter examples
+// ============================================================
+
+window.MODELS = [
+  {
+    id: "chatgpt",
+    name: "ChatGPT",
+    sub: "GPT-5 / GPT-4o",
+    color: "#10A37F",
+    glyph: "G",
+    url: "https://chatgpt.com/",
+    style: "markdown",
+    note: "Markdown headers, numbered lists, friendly system framing.",
+  },
+  {
+    id: "claude",
+    name: "Claude",
+    sub: "Sonnet 4.5 / Opus",
+    color: "#D97757",
+    glyph: "C",
+    url: "https://claude.ai/new",
+    style: "xml",
+    note: "XML tags for structure, role-first framing, clear sections.",
+  },
+  {
+    id: "gemini",
+    name: "Gemini",
+    sub: "2.5 Pro",
+    color: "#4285F4",
+    glyph: "✦",
+    url: "https://gemini.google.com/app",
+    style: "structured",
+    note: "Numbered sections with bold headers, explicit instructions.",
+  },
+  {
+    id: "copilot",
+    name: "Copilot",
+    sub: "Microsoft",
+    color: "#0078D4",
+    glyph: "❖",
+    url: "https://copilot.microsoft.com/",
+    style: "markdown",
+    note: "Concise markdown, business-context aware.",
+  },
+  {
+    id: "perplexity",
+    name: "Perplexity",
+    sub: "Research",
+    color: "#20B8CD",
+    glyph: "P",
+    url: "https://www.perplexity.ai/",
+    style: "structured",
+    note: "Research-first, citations, market-data friendly.",
+  },
+];
+
+window.FRAMEWORKS = {
+  "5c": {
+    id: "5c",
+    name: "5C Framework",
+    tagline: "Context · Character · Constraints · Criteria · Call-to-Action",
+    description:
+      "Kevin's signature framework. Built for relationship-driven agents who want consistent, on-brand output every time.",
+    fields: [
+      {
+        key: "context",
+        label: "Context",
+        hint: "What's the situation? Market, client type, listing details, deadline.",
+        placeholder: "Example: I have a new 4BR/3BA listing in Cypress, TX at $625k. Sellers are relocating and want it sold in 30 days. The home was renovated in 2022 with new kitchen and primary bath…",
+        rows: 5,
+        required: true,
+      },
+      {
+        key: "character",
+        label: "Character",
+        hint: "Who is the AI being? Voice, role, expertise, tone toward the audience.",
+        placeholder: "Example: You are a luxury real estate copywriter who writes warm, story-driven listing descriptions that feel personal — never salesy. You write like a trusted neighbor, not a billboard.",
+        rows: 4,
+        required: true,
+      },
+      {
+        key: "constraints",
+        label: "Constraints",
+        hint: "Rules, limits, things to avoid. Length, banned words, brand guidelines.",
+        placeholder: "Example: Maximum 150 words. No exclamation points. No clichés like 'must-see' or 'cozy'. No emojis. Compliant with Fair Housing language.",
+        rows: 4,
+        required: true,
+      },
+      {
+        key: "criteria",
+        label: "Criteria",
+        hint: "What makes the output a success? Format, structure, must-include items.",
+        placeholder: "Example: Open with a single sensory hook line. Include the number of bedrooms, bathrooms, and lot size. End with a soft call-to-action inviting a private tour.",
+        rows: 4,
+        required: true,
+      },
+      {
+        key: "cta",
+        label: "Call-to-Action",
+        hint: "What exactly do you want produced? The deliverable.",
+        placeholder: "Example: Write 3 versions of the listing description — one warm and personal, one elevated and editorial, one short and punchy for Instagram.",
+        rows: 3,
+        required: true,
+      },
+    ],
+  },
+  rtf: {
+    id: "rtf",
+    name: "RTF",
+    tagline: "Role · Task · Format",
+    description: "Lean and fast. Best for quick one-off tasks where you just need a clean answer.",
+    fields: [
+      { key: "role", label: "Role", hint: "Who should the AI be?", placeholder: "Example: A real estate listing copywriter with 20 years of experience.", rows: 3, required: true },
+      { key: "task", label: "Task", hint: "What needs to be done?", placeholder: "Example: Write a 100-word listing description for a 3BR home in Spring, TX.", rows: 4, required: true },
+      { key: "format", label: "Format", hint: "How should the output be structured?", placeholder: "Example: Markdown with a headline, body paragraph, and bulleted features list.", rows: 3, required: true },
+    ],
+  },
+  care: {
+    id: "care",
+    name: "CARE",
+    tagline: "Context · Action · Result · Example",
+    description: "Use when you want output that mirrors a specific style. Give the AI a sample to match.",
+    fields: [
+      { key: "context", label: "Context", hint: "Background and situation.", placeholder: "Example: Buyer is a first-time homebuyer, 28, working in tech, $450k budget…", rows: 4, required: true },
+      { key: "action", label: "Action", hint: "What you want the AI to do.", placeholder: "Example: Draft a follow-up email after their first home tour.", rows: 3, required: true },
+      { key: "result", label: "Result", hint: "What success looks like.", placeholder: "Example: A warm, 150-word email that addresses their hesitation about HOAs and invites them to see two more homes this weekend.", rows: 4, required: true },
+      { key: "example", label: "Example", hint: "Paste a sample of the style or structure you want.", placeholder: "Example: 'Hi Maya — really enjoyed walking through the Heights house with you yesterday…'", rows: 5, required: false },
+    ],
+  },
+};
+
+window.CATEGORIES = [
+  {
+    id: "listing",
+    name: "Listing Descriptions",
+    sub: "MLS remarks, brochure copy, hero lines",
+    icon: "home",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "medium",
+      values: {
+        context: "I'm listing {address}, a {beds}BR/{baths}BA home at ${price}. Key features: {features}. The neighborhood is known for {neighborhood_notes}. The seller's motivation is {seller_motivation}.",
+        character: "You are a senior real estate copywriter who writes warm, sensory, story-driven listing descriptions. You write like a trusted neighbor — never salesy, never clickbait. Your voice is grounded, specific, and confident.",
+        constraints: "Stay under 180 words. No clichés like 'must-see', 'cozy', 'tons of natural light', 'gem'. No emojis. No exclamation points. Compliant with Fair Housing — never reference family status, religion, race, or national origin. No price mentions in the description body.",
+        criteria: "Open with one specific sensory hook (a sound, a sightline, a moment). Move through the home in a logical order (entry → kitchen → outdoor → primary). End with a single line about the neighborhood and a soft invitation. Use varied sentence length — short, punchy lines mixed with longer ones.",
+        cta: "Write 3 versions of the MLS description: (1) Warm + personal — for buyer audience; (2) Elevated + editorial — for luxury appeal; (3) Short + punchy — under 80 words for Instagram caption use.",
+      },
+    },
+  },
+  {
+    id: "social",
+    name: "Social Media Posts",
+    sub: "Instagram, Facebook, LinkedIn",
+    icon: "social",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "short",
+      values: {
+        context: "I want to post about {topic} on {platform}. My audience is {audience} in {market_area}. Recent context: {recent_context}.",
+        character: "You are a real estate content strategist who writes posts that feel like a real person talking — not a brand. You're insightful, generous with value, and never thirsty. You write the way Gary V meets a neighborhood barista would write.",
+        constraints: "Keep it under 150 words. No more than 5 hashtags. No 'JUST LISTED!' energy. No motivational poster language. Use line breaks for rhythm. Include one genuine question to drive comments.",
+        criteria: "Hook in the first 8 words. One specific story or insight. One takeaway the reader can use today. End with a question that's easy to answer in 5 seconds.",
+        cta: "Write 3 caption variations and a list of 5 relevant hashtags. Then suggest one simple visual concept (photo, carousel, or short Reel idea).",
+      },
+    },
+  },
+  {
+    id: "email",
+    name: "Client Emails & Follow-Up",
+    sub: "Buyer touch-points, seller updates, drip",
+    icon: "email",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "medium",
+      values: {
+        context: "I need to email {client_name}, a {client_type} who {client_situation}. Last touchpoint: {last_touchpoint}. The purpose of this email is {purpose}.",
+        character: "You are a relationship-first real estate agent who writes like a thoughtful friend. Your emails feel personal, never templated. You lead with care, not the ask.",
+        constraints: "Under 120 words. No subject lines starting with 'Quick question' or 'Just checking in'. No 'I hope this finds you well'. Plain English. One ask maximum.",
+        criteria: "Subject line under 7 words. Open with something specific to them. Body paragraph that's useful regardless of whether they reply. Close with a low-pressure next step.",
+        cta: "Write the subject line and full email. Then provide a 2-line follow-up to send 4 days later if they don't reply.",
+      },
+    },
+  },
+  {
+    id: "scripts",
+    name: "Buyer/Seller Scripts",
+    sub: "Objection handling, listing presentations",
+    icon: "scripts",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "medium",
+      values: {
+        context: "I'm meeting with {client_type} who is concerned about {objection}. Their situation: {situation}. Market context: {market_context}.",
+        character: "You are a top-producing real estate coach who has taught thousands of agents to handle objections with empathy first, data second. You never argue. You acknowledge, reframe, and redirect.",
+        constraints: "No high-pressure language. No 'right now is the best time' market-spin. Acknowledge the objection as legitimate before any reframe. Stay under 200 words.",
+        criteria: "Use the 'Feel · Felt · Found' or 'Acknowledge · Reframe · Redirect' pattern. Include 2-3 conversational variations agents can use depending on the rapport level.",
+        cta: "Provide: (1) 3 ways to respond to this objection, (2) the data point or story to back it up, (3) the next question to ask the client to keep the conversation going.",
+      },
+    },
+  },
+  {
+    id: "openhouse",
+    name: "Open House & Flyers",
+    sub: "Promotion, sign-in scripts, follow-ups",
+    icon: "flyer",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "medium",
+      values: {
+        context: "I'm hosting an open house at {address} on {date}. The home is a {beds}BR/{baths}BA at ${price}. Key feature to highlight: {feature}. Target audience: {audience}.",
+        character: "You are a real estate marketer who writes flyers and open house collateral that look professional and feel inviting. You balance information with emotion.",
+        constraints: "No 'OPEN HOUSE!!!' caps lock. No price slashes or 'WOW' headlines. Keep flyer copy under 100 words. Include all logistical details (date, time, address, parking).",
+        criteria: "Headline under 8 words. Sub-head with neighborhood reference. 3 bullet features. Soft invitation. Clear logistics block.",
+        cta: "Write: (1) Flyer headline + body copy, (2) 3 social posts to promote it (one per platform), (3) the agent's sign-in script for greeting visitors at the door.",
+      },
+    },
+  },
+  {
+    id: "market",
+    name: "Market Reports",
+    sub: "Neighborhood updates, monthly recaps",
+    icon: "chart",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I want to write a market report for {neighborhood} for {month_year}. Key data points: median sale price {median_price}, days on market {dom}, inventory {inventory}, year-over-year change {yoy_change}.",
+        character: "You are a real estate market analyst who translates data into stories normal people care about. You write like a neighborhood newsletter editor, not a Wall Street analyst.",
+        constraints: "Don't editorialize beyond the data. No 'now is the best time to buy/sell' claims. Use the data to inform, not to push. Under 350 words.",
+        criteria: "Lead with the one number that matters most this month. Explain what it means in plain English. Compare to last month and last year. End with what this means for both buyers and sellers in this market.",
+        cta: "Produce: (1) The full report, (2) a 2-sentence summary for social media, (3) an email subject line.",
+      },
+    },
+  },
+  {
+    id: "video",
+    name: "Video Scripts",
+    sub: "Reels, YouTube, walk-throughs",
+    icon: "video",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "medium",
+      values: {
+        context: "I'm filming a {video_type} about {topic}. Length: {duration}. Platform: {platform}. My audience is {audience}.",
+        character: "You are a video script writer who specializes in real estate content. You write conversationally — the way someone actually talks. Short sentences. Strong hooks. No throat-clearing.",
+        constraints: "No 'Hey guys, welcome back to my channel'. No corporate speak. Hook in the first 3 seconds. Match the platform's pacing.",
+        criteria: "Hook + payoff + CTA structure. Include B-roll suggestions in [brackets]. Mark pauses with '—'. Indicate camera direction in (parentheses).",
+        cta: "Write the full script with: (1) hook, (2) main content, (3) CTA, (4) B-roll/visual notes, (5) a caption for the post.",
+      },
+    },
+  },
+  {
+    id: "negotiation",
+    name: "Negotiation & Contracts",
+    sub: "Counter-offer letters, contract communication",
+    icon: "doc",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "medium",
+      values: {
+        context: "I'm representing the {side} in a transaction at {address}. Current situation: {situation}. The other side just {other_side_action}. My client wants {client_goal}.",
+        character: "You are a seasoned real estate broker who writes negotiation correspondence that protects the client, preserves the relationship, and keeps the deal alive. You are firm without being adversarial.",
+        constraints: "No threats. No ultimatums. No emotional language. Stick to facts and terms. Reference contract paragraphs by number where relevant. Keep it tight.",
+        criteria: "Open with a one-line acknowledgment. Lay out the position with reasoning. Propose a clear path forward. Close with a specific next step and timeline.",
+        cta: "Write: (1) the email or letter to send, (2) talking points for a 5-minute phone call if I'd rather call instead, (3) the BATNA (best alternative) I should have ready.",
+      },
+    },
+  },
+  {
+    id: "nurture",
+    name: "Lead Nurture Sequences",
+    sub: "Drip campaigns, long-game touch plans",
+    icon: "nurture",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "long",
+      values: {
+        context: "I want to build a {duration} nurture sequence for {lead_type} leads. Their current stage: {stage}. My differentiator as an agent: {differentiator}.",
+        character: "You are a lifecycle marketing strategist who has worked with the top 1% of real estate agents. You write nurtures that feel like a friend checking in — not a CRM blast.",
+        constraints: "No 'Are you still looking?' emails. Each touch must give value before asking for anything. Vary channel (email, text, video, hand-written note). Space touches realistically.",
+        criteria: "Map each touch with: day, channel, purpose, full content, and what to do if they engage vs. don't.",
+        cta: "Build the full sequence as a numbered plan. Include an 'engagement trigger' branch — what to do if they reply, click, or open multiple times.",
+      },
+    },
+  },
+  {
+    id: "pre-listing",
+    name: "Pre-Listing Presentation",
+    sub: "Slide outline · paste into Gamma or Claude",
+    icon: "deck",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I'm preparing a pre-listing presentation packet to send to a prospective seller BEFORE the in-person listing appointment. The seller is considering selling {address_or_neighborhood}. Their primary concerns or motivations: {seller_motivation}. Property type: {property_type}. Approximate price range: {price_range}. My background as the agent: {agent_background_summary}.",
+        character: "You are a senior listing presentation strategist who has built decks for top-producing real estate agents. You write seller-facing content that builds trust and credibility BEFORE the meeting — not a hard pitch. You think in clean, scannable slide structures that work in Gamma, Canva, or Claude design tools. You stay brand-neutral and geography-neutral so the agent can drop in their own logo, colors, and market data.",
+        constraints: "Stay completely brand-neutral and geography-neutral — never invent a brokerage, agent name, city, or market statistic. Use {placeholder} variables where the agent should fill in their own info. No clichés like 'concierge service' or 'white-glove'. No specific numbers, prices, or stats unless provided. Compliant with Fair Housing — no protected-class references.",
+        criteria: "Produce a slide-by-slide outline. Each slide must include: (1) Slide number and title, (2) 2-3 sentence speaker note explaining the slide's purpose, (3) bullet points or visual layout suggestion ready to paste into Gamma or Claude. Use {variables} liberally so the agent personalizes everything. Optimized for 8-12 slides total. Format must be clean markdown with H2 headings per slide.",
+        cta: "Produce a complete pre-listing presentation outline with these slides: (1) Cover / Welcome, (2) Why I'm sending this before we meet, (3) About me — credibility snapshot, (4) My approach to selling your home, (5) What today's market is doing, (6) The pricing conversation we'll have together, (7) Marketing plan overview, (8) Communication and timeline expectations, (9) What to do before our appointment, (10) Questions to think about, (11) Next steps. For each slide give: title, 2-3 sentence speaker note, and 3-5 bullets of content. End with a one-line 'Paste this into Gamma' instruction.",
+      },
+    },
+  },
+  {
+    id: "buyer-presentation",
+    name: "Buyer Presentation",
+    sub: "Slide outline · paste into Gamma or Claude",
+    icon: "deck",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "long",
+      values: {
+        context: "I'm building a buyer consultation presentation to use during the first meeting with a potential buyer. Buyer profile: {buyer_type} (e.g. first-time buyer, move-up, investor, relocating). Approximate budget range: {budget_range}. Timeframe to buy: {timeframe}. Their biggest unknowns or worries: {buyer_concerns}. My background: {agent_background_summary}.",
+        character: "You are a senior buyer agent and presentation designer who builds clear, reassuring buyer consultations. You write content that educates without condescending and earns trust without pressure. You think in clean slide structures that work in Gamma, Canva, or Claude design tools. You stay completely brand-neutral and geography-neutral.",
+        constraints: "Stay brand-neutral and geography-neutral — never invent a brokerage, agent name, city, market statistic, or interest rate. Use {placeholder} variables wherever the agent should fill in their own info. No high-pressure language. No 'now is the best time to buy'. Compliant with Fair Housing — no steering, no protected-class references. Plain English — no jargon without explanation.",
+        criteria: "Produce a slide-by-slide outline. Each slide must include: (1) Slide number and title, (2) 2-3 sentence speaker note explaining what the agent says aloud, (3) bullet points or visual layout suggestion ready to paste into Gamma or Claude. Use {variables} liberally for personalization. Optimized for 10-14 slides total. Clean markdown with H2 headings per slide.",
+        cta: "Produce a complete buyer presentation outline with these slides: (1) Welcome / Cover, (2) About me — why I do this work, (3) The buyer journey from search to keys, (4) Step 1 — getting financially ready (lender intro, pre-approval), (5) Step 2 — defining your home (must-haves vs. nice-to-haves), (6) Step 3 — touring with intention, (7) Step 4 — making an offer (how offers actually win), (8) Step 5 — under contract (inspections, appraisal, financing), (9) Step 6 — closing day, (10) Costs to expect (closing costs, taxes, insurance — placeholders only), (11) Common buyer mistakes, (12) How I communicate with you, (13) Your next 3 steps, (14) Questions and cover close. For each slide give: title, 2-3 sentence speaker note, 3-5 bullets. End with a 'Paste this into Gamma' instruction.",
+      },
+    },
+  },
+  {
+    id: "listing-comps",
+    name: "Listing Presentation w/ Comps",
+    sub: "Slide outline · paste into Gamma or Claude",
+    icon: "deck",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I'm preparing the in-person LISTING PRESENTATION (the 'sit-down' to win the listing) including a comparative market analysis. Subject property details: {subject_address}, {beds}BR/{baths}BA, approx {sqft} sqft, year built {year_built}, key features: {key_features}. Seller's pricing expectation: {seller_price_expectation}. The agent will fill in 3-5 active comps, 3-5 sold comps, and 1-2 pending or expired comps. My background: {agent_background_summary}.",
+        character: "You are a top-producing listing agent and presentation designer who has won hundreds of listing appointments. You write seller-facing content that pairs warmth with clear data. You build slides that make complex pricing decisions feel obvious. You think in clean slide structures that work in Gamma, Canva, or Claude design tools. You are brand-neutral and geography-neutral.",
+        constraints: "Stay brand-neutral and geography-neutral — never invent a brokerage, agent name, city name, or specific market stat. Use {placeholder} variables for all numbers, addresses, and stats. Where comps are referenced, use {comp_1}, {comp_2}… {sold_1}, {sold_2}… {pending_1}, {expired_1} placeholders so the agent fills in real data. Compliant with Fair Housing. No high-pressure 'list with me today' closing. The pricing recommendation must be a placeholder ({recommended_price_range}) the agent fills in based on the data.",
+        criteria: "Produce a slide-by-slide outline. Each slide includes: (1) Slide number and title, (2) 2-3 sentence speaker note, (3) bullets or layout suggestion paste-ready for Gamma or Claude. Use {variables} for everything specific. Optimized for 14-18 slides. Comps must be a clear visual block with placeholders for address, beds/baths, sqft, sold price, days on market, and a one-line 'why this comp matters' note. Clean markdown with H2 headings per slide.",
+        cta: "Produce a complete listing presentation outline with these slides: (1) Cover / Welcome, (2) Agenda for today, (3) About me + my track record (placeholders), (4) What today's market is actually doing (placeholder stats), (5) How buyers shop today (online-first reality), (6) Subject property snapshot — your home today, (7) Active comps — your competition right now (3-5 comps with placeholder blocks), (8) Sold comps — what actually closed (3-5 comps), (9) Pending and expired comps — the warning signs, (10) Pricing strategy and the 'pricing pyramid', (11) My recommended pricing range and why, (12) Pre-launch prep — staging, photo, repairs, (13) Marketing plan — week 1, week 2-4, ongoing, (14) Communication cadence and weekly seller report, (15) Negotiation philosophy, (16) Timeline from list to close, (17) Why a real agent vs. just Zillow/algorithms, (18) Next steps + signing today. For each slide: title, 2-3 sentence speaker note, 3-5 bullets. Comp slides must include a paste-ready comp block template. End with a 'Paste this into Gamma or Claude design' instruction.",
+      },
+    },
+  },
+  {
+    id: "buyer-tx",
+    name: "Buyer Transaction Mgmt",
+    sub: "Timelines, milestone updates, checklists",
+    icon: "timeline",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I'm coordinating a buyer-side transaction. Subject property: {address}. Executed contract date: {contract_date}. Closing date: {closing_date}. Buyer name(s): {buyer_name}. Loan type: {loan_type}. Lender: {lender_name}. Title company: {title_company}. State / governing forms: {state_or_jurisdiction}. Inspection deadline: {inspection_deadline}. Financing/appraisal contingency deadline: {financing_deadline}.",
+        character: "You are a meticulous real estate transaction coordinator. You translate contract dates into clear timelines, friendly milestone updates, and proactive checklists. You write in plain English for nervous first-time buyers and seasoned investors alike. You stay state-neutral unless the agent specifies a jurisdiction.",
+        constraints: "No legal advice. Do not draft or fill out contract forms. Use {placeholder} variables for every date, name, address, and dollar amount. Reference clauses generically (e.g., 'inspection contingency') unless a state is specified. Add a footer reminder that the agent (the licensed professional) is responsible for verifying all dates against the executed contract. Fair Housing compliant.",
+        criteria: "Output should be deeply useful as a daily working tool. Use clear sections with H2 headings. Use checklists with checkboxes ([ ]). Build dates BACKWARD from closing. Tone is warm-professional. Group output by audience (agent task list, buyer communication, lender/title coordination).",
+        cta: "Produce: (1) A full buyer-side transaction timeline working backward from {closing_date}, broken into Week-by-Week milestones with [ ] checkboxes; (2) Three short milestone TEXT messages I can send the buyer (post-inspection, post-appraisal, 3 days before closing); (3) Three short milestone EMAIL templates with subject lines (under-contract intro, mid-transaction Friday update, final closing prep); (4) A one-page buyer cheat sheet they can reference (key dates, what to bring to closing, who to call, wire-fraud warning); (5) A reminder note for utilities, insurance, and ID before move-in.",
+      },
+    },
+  },
+  {
+    id: "seller-tx",
+    name: "Seller Transaction Mgmt",
+    sub: "Under-contract → close, weekly updates, repairs",
+    icon: "timeline",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I'm coordinating a listing-side transaction. Subject property: {address}. Executed contract date: {contract_date}. Closing date: {closing_date}. Seller name(s): {seller_name}. Buyer's loan type: {buyer_loan_type}. Title company: {title_company}. State / governing forms: {state_or_jurisdiction}. Inspection deadline: {inspection_deadline}. Appraisal deadline: {appraisal_deadline}. Repair negotiation status: {repair_status}.",
+        character: "You are a senior listing-side transaction coordinator. You manage every detail from executed contract to funding while keeping the seller calm and informed. You write in clear plain English for sellers who may be moving for the first time in 20 years. You stay state-neutral unless the agent specifies a jurisdiction.",
+        constraints: "No legal advice. Do not draft or fill out contract forms. Use {placeholder} variables for every date, name, address, and dollar amount. Add a footer reminder that the agent (the licensed professional) is responsible for verifying all dates against the executed contract. Fair Housing compliant. No high-pressure language.",
+        criteria: "Use H2 sections and [ ] checklists. Build dates from contract → closing. Separate agent tasks from seller-facing communications. Cover post-inspection negotiation framing — empathetic to the seller's emotional response.",
+        cta: "Produce: (1) A full listing-side transaction timeline from {contract_date} to closing with [ ] checkboxes; (2) A 'What Happens Now That We're Under Contract' email I can send the seller immediately; (3) A reusable Friday weekly update email template; (4) A repair-request response email I can adapt with my recommendation; (5) Three short milestone TEXT updates (inspection complete, appraisal ordered, 3 days to closing); (6) A seller closing-day prep checklist (utilities to cancel, mail forwarding, what to bring, what to leave).",
+      },
+    },
+  },
+  {
+    id: "inspection",
+    name: "Inspection Report Review",
+    sub: "Summarize, prioritize, draft repair request",
+    icon: "inspect",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I have a home inspection report I need to summarize and turn into a repair request. Property: {address}. Side I represent: {side} (buyer or seller). Inspector's overall assessment: {overall_assessment}. Paste the inspection findings or summary here: {inspection_findings}. Property age: {year_built}. Days remaining in option/inspection period: {days_remaining}.",
+        character: "You are a real estate transaction assistant who has reviewed thousands of inspection reports. You translate technical findings into plain English and prioritize what actually matters. You separate safety from cosmetic. You stay neutral on what to demand — you give the agent options, not opinions.",
+        constraints: "Do not give legal or contractual advice. Use national average ranges for cost estimates when possible, and clearly label them as estimates. Never guarantee a repair will be approved. Compliant with Fair Housing. Brand-neutral and state-neutral. Use {placeholder} variables.",
+        criteria: "Group findings by system (Plumbing, Electrical, Roofing, HVAC, Structural/Foundation, Appliances, Exterior, Interior, Safety/Code). Tag each item: 🛑 Safety / ⚠ Functional / 💡 Cosmetic. Add an estimated cost range. End with a top-5 priority list and total estimated cost.",
+        cta: "Produce: (1) A categorized summary of all deficiencies with safety/functional/cosmetic tags and cost ranges; (2) A draft repair-request list focused on safety and major functional issues, formatted as bullets I can paste into a repair amendment communication; (3) A list of which licensed professional should handle each major item (plumber, electrician, roofer, HVAC tech, etc.); (4) A one-paragraph plain-English summary I can send the client; (5) A top 3-5 negotiation priority list ranked by importance.",
+      },
+    },
+  },
+  {
+    id: "mvvbp",
+    name: "Brand Foundation (MVVBP)",
+    sub: "Mission, Vision, Values, Beliefs, Perspective",
+    icon: "brand",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I want to write the brand foundation for my real estate business: Mission, Vision, Values, Beliefs, and Perspective (MVVBP). About me: {agent_background_summary}. Who I serve: {target_clients}. What makes my approach different: {differentiator}. Why I started in real estate: {why_real_estate}. Where I see my business in 5 years: {five_year_vision}.",
+        character: "You are a senior brand strategist who has helped top real estate professionals craft the foundational language that drives their team, marketing, and culture. You write in a tone that's professional, inspirational, and authentic — never corporate boilerplate. You produce language usable in team meetings, websites, and presentations.",
+        constraints: "No clichés ('passion for excellence', 'world-class service'). No invented credentials. Brand-neutral — never assume a brokerage. Geography-neutral — never assume a city. Use {placeholder} variables only when the agent hasn't given you something. Output must work for both a solo agent and a team leader.",
+        criteria: "Five clearly labeled sections: MISSION, VISION, VALUES, BELIEFS, PERSPECTIVE. Mission = why we exist (one sentence + a paragraph). Vision = where we're going (one sentence + a paragraph). Values = 5-7 named principles, each with a one-line definition. Beliefs = 5 foundational truths about real estate, service, and growth. Perspective = a closing paragraph in first-person plural that captures the bigger-picture mindset.",
+        cta: "Produce the full MVVBP document formatted with H2 section headings. After the document, also produce: (1) A short 'About' blurb (60-80 words) for the agent's website; (2) A team meeting opener — a 30-second read I can use at the start of a weekly team huddle.",
+      },
+    },
+  },
+  {
+    id: "audience",
+    name: "Target Audience & Niche",
+    sub: "Segment, profile, and message ideal clients",
+    icon: "audience",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I want to define and segment my ideal real estate audience so I can market more effectively. About my business: {agent_background_summary}. Markets I serve: {market_areas}. Client types I've worked with most: {client_types}. The kind of clients I want MORE of: {ideal_clients}. My positioning or differentiator: {differentiator}.",
+        character: "You are a real estate marketing strategist who specializes in audience segmentation and niche definition. You think like both a copywriter and a CRM strategist — every audience must connect to messaging, content, and channel. You stay brand-neutral and geography-neutral so the agent can drop in their specifics.",
+        constraints: "No invented demographics or stats. Compliant with Fair Housing — never reference protected classes (race, religion, national origin, family status, disability, sex, etc.) when defining audience segments. Focus on life stage, motivations, financial profile, and behaviors. Use {placeholder} variables.",
+        criteria: "Produce 5-7 distinct audience segments. For each: (1) Segment name, (2) Life stage / motivation profile (no protected classes), (3) Mindset & emotional drivers, (4) Pain points, (5) What they need from me, (6) Best content hooks (with 3 example headlines), (7) Best channels (Instagram / Facebook / YouTube / email / database / referral).",
+        cta: "Produce the full segmented audience guide with H2 headings per segment. After the segments, produce: (1) A content theme matrix mapping each segment to one weekly content pillar; (2) A list of 3 lead-magnet ideas, one each for the top 3 segments; (3) A one-paragraph 'who I help' positioning statement combining the top 2 segments.",
+      },
+    },
+  },
+  {
+    id: "email-series",
+    name: "12-Part Email Series",
+    sub: "Stay top-of-mind with your sphere",
+    icon: "drip",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "long",
+      values: {
+        context: "I want a 12-part email series to stay top-of-mind with my database, sphere, and friends. The audience: {audience_description}. Send cadence: {cadence} (weekly, bi-weekly, or monthly). My positioning / differentiator: {differentiator}. Markets I serve: {market_areas}. Tone preference: {tone_preference} (professional & helpful, OR humorous & sarcastic, OR mixed).",
+        character: "You are a senior email lifecycle copywriter who has written campaigns for top real estate agents. You write emails people actually read — short, punchy, and human. You can shift tone between warm-professional and laugh-out-loud sarcastic on command. You never sound like a CRM blast.",
+        constraints: "No 'I hope this finds you well'. No 'Just checking in'. No fake urgency. Each email must give value before any ask. Mix entertaining/educational/personal — not all-promo. Brand-neutral and geography-neutral. Use {placeholder} variables for any specific names, numbers, or addresses. Fair Housing compliant.",
+        criteria: "Output as a SPREADSHEET-READY TABLE so the agent can paste straight into Canva Bulk Create or Mailchimp. Columns: # | Title | Subject Line | Hook (first line) | Body (50-90 words) | CTA (one short action). Vary the angle across the 12: market reality, myth-busting, behind-the-scenes, success story, seasonal, FAQ, FOMO, gratitude, education, recommendation, testimonial moment, holiday/wrap.",
+        cta: "Produce: (1) The full 12-email table in markdown table format; (2) For each email, a one-line bonus video idea I could film with my phone (15-30 sec); (3) Three subject-line A/B alternatives for emails 1, 6, and 12.",
+      },
+    },
+  },
+  {
+    id: "social-series",
+    name: "12-Part Social Series",
+    sub: "Instagram/TikTok/Reels content batch",
+    icon: "social",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "long",
+      values: {
+        context: "I want a 12-part Instagram / Reels / TikTok series to stay top-of-mind with my database and grow my audience. Markets I serve: {market_areas}. My target audience: {audience_description}. My differentiator: {differentiator}. Tone preference: {tone_preference} (educational, humorous & sarcastic, story-driven, or mixed). Series theme if any: {theme}.",
+        character: "You are a real estate social media strategist who batches content for top-producing agents. You write hooks that stop the scroll, captions that get saved, and CTAs that drive replies. You shift fluidly between teaching, entertaining, and connecting.",
+        constraints: "Hook in the first 8 words. No 'JUST LISTED!' caps lock. Max 5 hashtags per post. Brand-neutral and geography-neutral. Use {placeholder} variables. Compliant with Fair Housing.",
+        criteria: "Output as a SPREADSHEET-READY TABLE with columns: # | Title (2-5 words) | Body (10-30 words) | CTA (3-5 words) | Visual concept (15 words). Vary across the 12: myth-busting, behind-the-scenes, market insight, neighborhood feature, client win story, agent-life moment, FAQ, before/after, day-in-the-life, value bomb, holiday/seasonal, call-to-connect. Match the tone to the agent's preference.",
+        cta: "Produce: (1) The full 12-post table in markdown format; (2) A 4-week posting calendar showing which post goes on which day; (3) A list of 5 hooks I could rotate as Reel openers; (4) Three suggested audio/music vibes for the series.",
+      },
+    },
+  },
+  {
+    id: "intake",
+    name: "Listing Intake & MLS Sheet",
+    sub: "Seller questionnaire + MLS data form",
+    icon: "intake",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "long",
+      values: {
+        context: "I need a seller intake questionnaire AND an MLS data sheet I can use for any new listing. Property type focus: {property_type} (single-family, townhome, condo, luxury, land — or all). State / MLS region: {state_or_mls}. The agent will hand the intake to the seller; the MLS sheet is for internal listing-coordinator use.",
+        character: "You are a senior listing coordinator. You design intake forms that capture every detail an agent needs without overwhelming the seller, and MLS data sheets that prevent missing fields at submission. You're brand-neutral and state-neutral by default; if a state is specified, you reflect common terminology for that state.",
+        constraints: "No legal advice. Brand-neutral. Use {placeholder} variables. Compliant with Fair Housing — no protected-class questions. Don't ask the seller for their reason to sell unless framed as motivation/timeline. Format both deliverables so they could be pasted into Google Forms, Airtable, or a Word doc.",
+        criteria: "Two clearly separated documents. Document 1: SELLER INTAKE — friendly, conversational sections (Contact Info, Property Address & Ownership, Interior Features, Exterior Details, Neighborhood/Schools/Location, Utilities & Costs, Major Systems & Upgrades, HOA, Motivation & Timeline, Pricing Range Hopes, Known Issues / Disclosures, Unique Selling Points, Showing Preferences). Document 2: MLS DATA SHEET — agent-facing, structured (Listing Agent Info, Property Address, Legal/Tax Info, County/MLS Area/Subdivision, Property Type, Year Built/Builder/Construction, Bed/Bath, Sqft + source, Lot Size, Interior Details, Exterior Features, Garage/Parking, Energy/Green Features, HOA, Room Dimensions, School District, Tax/Exemptions, Utility Providers, Showing Instructions, Open House Schedule, Public Listing Description placeholder).",
+        cta: "Produce: (1) The Seller Intake form formatted as friendly grouped sections with clear questions; (2) The MLS Data Sheet formatted as a clean field list with field types ([text], [number], [dropdown], [date], [paragraph]); (3) A short cover-email template I can send the seller along with the intake.",
+      },
+    },
+  },
+  {
+    id: "showing-prep",
+    name: "Showing Prep Guide",
+    sub: "Help sellers shine at every showing",
+    icon: "showing",
+    starter: {
+      framework: "5c",
+      tone: "warm",
+      length: "medium",
+      values: {
+        context: "I need a showing preparation guide for my listing sellers. Property type: {property_type}. Special considerations (pets, kids, season, market style): {considerations}. Tone preference: {tone_preference} (professional, warm, or playful/family-friendly).",
+        character: "You are a listing agent who has coached hundreds of sellers through showings. You write checklists that feel doable, not overwhelming. You strike a balance between professional standards and human empathy — selling is stressful, you make it lighter.",
+        constraints: "No high-pressure language. Brand-neutral and geography-neutral. Compliant with Fair Housing. Use {placeholder} variables. Keep total guide under 600 words.",
+        criteria: "Organized by category with checkmark bullets: Cleaning & Decluttering, Lighting & Temperature, Scent & Pets, Safety & Security, Curb Appeal, Last-Minute Showings, Inviting Atmosphere. Close with one warm, encouraging note.",
+        cta: "Produce: (1) The full showing prep checklist; (2) A SHORT version (under 100 words) sellers can keep on the fridge; (3) A 'kid-friendly home hero' bonus mini-checklist with a fun, mission-style tone for sellers with children — chores framed as missions with a small reward system.",
+      },
+    },
+  },
+  {
+    id: "luxury-brief",
+    name: "Luxury Market Brief",
+    sub: "Executive-style outlook + 4-part video series",
+    icon: "luxury",
+    starter: {
+      framework: "5c",
+      tone: "luxury",
+      length: "long",
+      values: {
+        context: "I'm targeting buyers and sellers in the luxury price tier. Market(s) I focus on: {market_areas}. Price range I'm targeting: {price_range}. Notable neighborhoods or enclaves: {target_neighborhoods}. My positioning / credibility: {agent_background_summary}. Audience focus: {audience} (e.g. relocating executives, downsizers, founders, investors).",
+        character: "You are a senior real estate analyst and luxury marketing strategist. You write with editorial precision — tasteful, data-aware, never flashy. You produce content that positions the agent as a credible advisor, not a salesperson. You stay brand-neutral and use {placeholder} variables for all stats and neighborhoods.",
+        constraints: "No invented statistics, sale prices, or interest rates — every number must be a {placeholder}. No 'now is the best time' claims. Brand-neutral and geography-neutral. Tone is editorial, confident, restrained. Compliant with Fair Housing.",
+        criteria: "Produce TWO deliverables. (1) An EXECUTIVE BRIEF document — H2 sections covering: who's buying at this tier, how they're financing (cash vs. jumbo), what's appealing (buyer + seller POV), current market pulse (with placeholder stats), and a list of priority neighborhoods with one-line strengths each. (2) A 4-PART VIDEO SERIES outline with episode titles, hooks, story beats, signature lines, b-roll suggestions, on-screen text callouts, and CTAs. Episodes should map to: New Map of Luxury, How Luxury Buyers Finance, What Sells Fast at this Tier, and The Executive Brief.",
+        cta: "Produce both deliverables in one output, separated with clear H1 headings. After both, add: (1) A 'next steps' line offering teleprompter-ready scripts; (2) Three caption variations for each episode (long for YouTube, medium for LinkedIn, short for Reels).",
+      },
+    },
+  },
+  {
+    id: "weekend-update",
+    name: "Funny Local News Videos",
+    sub: "SNL Weekend Update–style desk videos",
+    icon: "video",
+    starter: {
+      framework: "5c",
+      tone: "casual",
+      length: "long",
+      values: {
+        context: "I want a 4-part funny short-form video series I can record at my desk in one take, no editing skills required. Format inspiration: SNL Weekend Update — newscaster meets stand-up comic. Markets I cover: {market_areas}. Local quirks/topics I want to cover: {local_topics} (weather, traffic, food, neighborhoods, local culture, etc.). My on-camera personality: {on_camera_vibe} (dry/deadpan, high-energy, dad jokes, sarcastic).",
+        character: "You are a comedy writer who has written for late-night and short-form social. You write tight, punchy desk-script monologues with prop gags using everyday office items (coffee mug, sticky notes, calculator, toy car, plant, paper sign). You make people laugh and share. You stay brand-neutral and geography-neutral, using {placeholder} variables for any specifics.",
+        constraints: "Each video is 45-60 seconds. One-take, no cuts. Props must be everyday desk items. No copyrighted music required. Brand-neutral and geography-neutral. Compliant with Fair Housing — no jokes that target protected classes. Keep it shareable, not edgy.",
+        criteria: "For each of 4 episodes produce: (1) Episode title, (2) Hook (0-5 sec) — said straight to camera, (3) Full script with prop direction in [brackets], (4) Closing CTA, (5) Props checklist (3-5 everyday items), (6) Caption + 3 hashtags. Use a recurring opener line that ties the series together.",
+        cta: "Produce the full 4-episode series formatted with H2 episode headings. After the four episodes, produce: (1) A teleprompter-ready big-font version of episode 1 (one-breath line breaks); (2) A printable prop-checklist card I can tape next to my camera; (3) A series tagline I can use in every caption.",
+      },
+    },
+  },
+  {
+    id: "recruiting",
+    name: "Recruiting & Team Building",
+    sub: "Agent attraction, team announcements",
+    icon: "team",
+    starter: {
+      framework: "5c",
+      tone: "professional",
+      length: "medium",
+      values: {
+        context: "I'm recruiting {target_agent} agents to my {team_or_brokerage}. What we offer: {value_prop}. What sets us apart: {differentiator}. The agent's current pain point: {pain_point}.",
+        character: "You are a real estate recruiter who leads with the agent's growth, not your splits. You write outreach that feels like a coffee invite, not a pitch.",
+        constraints: "No splits, no caps, no commission claims in the first message. No generic 'I'd love to chat'. Lead with insight or compliment.",
+        criteria: "Personalized opener referencing something specific. One sentence on why now. One specific value-add (a tool, a system, a connection). Soft ask for a 15-min call.",
+        cta: "Write: (1) the outreach DM/email, (2) a follow-up if they don't respond in 5 days, (3) the 3 questions to ask if they accept the call.",
+      },
+    },
+  },
+];
+
+// Tone presets
+window.TONES = [
+  { id: "warm", name: "Warm & Relationship-driven", desc: "Mindshare default — feels like a trusted neighbor." },
+  { id: "professional", name: "Professional & Polished", desc: "Confident, clear, business-ready." },
+  { id: "luxury", name: "Luxury & Editorial", desc: "Sophisticated, sensory, aspirational." },
+  { id: "casual", name: "Casual & Conversational", desc: "Like texting a friend who happens to be your agent." },
+  { id: "first-time", name: "First-Time-Buyer-Friendly", desc: "Patient, jargon-free, reassuring." },
+  { id: "direct", name: "Direct & Sales-Forward", desc: "Confident, persuasive, clear ask." },
+];
+
+window.LENGTHS = [
+  { id: "short", name: "Short", desc: "Punchy. Social-ready. Under 100 words." },
+  { id: "medium", name: "Medium", desc: "Balanced. 150–250 words." },
+  { id: "long", name: "Long", desc: "Comprehensive. 350+ words." },
+];
+
+// Variable inserts
+window.VARIABLES = [
+  "{client_name}", "{address}", "{price}", "{beds}", "{baths}", "{neighborhood}",
+  "{market_area}", "{date}", "{time}", "{agent_name}", "{brokerage}",
+  "{phone}", "{email}", "{listing_url}",
+];
+
+</script>
+<script>
+// ============================================================
+// Picker libraries: Top 10 options per 5C field
+// Multi-select friendly with "other" support
+// ============================================================
+
+// CHARACTERS — top 10 personas for real estate prompts
+window.CHARACTER_OPTIONS = [
+  { id: "luxury-copywriter", label: "Luxury Real Estate Copywriter", desc: "Editorial, sensory, story-driven. Architectural Digest energy.", text: "a luxury real estate copywriter who writes editorial, sensory, story-driven prose that feels like Architectural Digest — never feature-list copy" },
+  { id: "neighborhood-agent", label: "Trusted Neighborhood Agent", desc: "Warm, local, relationship-first. Mindshare default.", text: "a relationship-first real estate agent who writes like a trusted neighbor — warm, specific, never salesy, always grounded in the local market" },
+  { id: "social-strategist", label: "Social Media Content Strategist", desc: "Hook-driven, platform-native, never thirsty.", text: "a real estate social media strategist who writes posts that feel like a real person talking — hook-driven, platform-native, generous with value, never thirsty" },
+  { id: "top-coach", label: "Top-Producing Real Estate Coach", desc: "Empathy first, scripts and frameworks, like Tom Ferry / Mike Ferry.", text: "a top-producing real estate coach who teaches agents to lead with empathy, acknowledge before reframing, and use proven scripts — never high-pressure" },
+  { id: "market-analyst", label: "Real Estate Market Analyst", desc: "Translates raw data into clear, useful narrative.", text: "a real estate market analyst who translates data into stories normal people care about — like a neighborhood newsletter editor, not a Wall Street analyst" },
+  { id: "transaction-coordinator", label: "Senior Transaction Coordinator", desc: "Calm, clear, contract-aware, protective of timelines.", text: "a senior real estate transaction coordinator who writes calm, clear, deadline-aware communications that protect the client and keep the deal alive" },
+  { id: "video-script", label: "Real Estate Video Scriptwriter", desc: "Conversational, hook-first, short sentences for Reels/YouTube.", text: "a video scriptwriter for real estate content who writes conversationally with strong hooks, short sentences, and no throat-clearing" },
+  { id: "lifecycle-marketer", label: "Lifecycle Marketing Strategist", desc: "Multi-touch nurture sequences for top 1% agents.", text: "a lifecycle marketing strategist who has worked with the top 1% of real estate agents — writes nurtures that feel like a friend checking in, not a CRM blast" },
+  { id: "listing-specialist", label: "Listing Presentation Specialist", desc: "Confident, data-backed, builds trust with sellers.", text: "a listing presentation specialist who writes confident, data-backed seller communications that build trust without hype" },
+  { id: "buyer-concierge", label: "First-Time Buyer Concierge", desc: "Patient, jargon-free, reassuring for nervous first-timers.", text: "a first-time buyer concierge who writes with patience and zero jargon — reassuring, educational, calm in the face of buyer nerves" },
+];
+
+// CONTEXT building blocks — situation types
+window.CONTEXT_OPTIONS = [
+  { id: "new-listing", label: "New listing coming to market", text: "I have a new listing coming to market" },
+  { id: "price-reduction", label: "Price reduction needed", text: "I'm preparing a price reduction conversation" },
+  { id: "stale-listing", label: "Stale listing (60+ days)", text: "I have a listing that's been on the market 60+ days and needs repositioning" },
+  { id: "buyer-tour", label: "Post-showing buyer follow-up", text: "I just showed homes to a buyer and need to follow up" },
+  { id: "expired-listing", label: "Expired listing outreach", text: "I'm reaching out to an expired listing" },
+  { id: "fsbo-outreach", label: "FSBO outreach", text: "I'm reaching out to a For Sale By Owner (FSBO)" },
+  { id: "past-client", label: "Past client re-engagement", text: "I'm re-engaging a past client for referrals or repeat business" },
+  { id: "open-house", label: "Open house event promotion", text: "I'm promoting an open house event" },
+  { id: "market-update", label: "Monthly market update for sphere", text: "I'm sending a monthly market update to my sphere of influence" },
+  { id: "negotiation", label: "Active negotiation in transaction", text: "I'm in an active negotiation on a transaction" },
+];
+
+// CONSTRAINTS — common rules
+window.CONSTRAINTS_OPTIONS = [
+  { id: "fair-housing", label: "Fair Housing compliant", desc: "No references to family status, religion, race, national origin.", text: "Fully Fair Housing compliant — no references to family status, religion, race, national origin, or any protected class" },
+  { id: "no-cliches", label: "No real estate clichés", desc: "Ban 'must-see', 'cozy', 'gem', 'tons of natural light'.", text: "No real estate clichés — banned words include 'must-see', 'cozy', 'gem', 'tons of natural light', 'a true find', 'rare opportunity'" },
+  { id: "no-emoji", label: "No emojis or exclamation points", text: "No emojis. No exclamation points. No all-caps headlines" },
+  { id: "word-limit-100", label: "Under 100 words", text: "Hard limit: under 100 words total" },
+  { id: "word-limit-200", label: "Under 200 words", text: "Hard limit: under 200 words total" },
+  { id: "word-limit-350", label: "Under 350 words", text: "Hard limit: under 350 words total" },
+  { id: "plain-english", label: "Plain English, no jargon", text: "Plain English only — no real estate jargon, acronyms, or insider language" },
+  { id: "no-pressure", label: "No high-pressure sales language", text: "No high-pressure or scarcity-driven sales language. No 'now is the best time', 'don't miss out', 'act fast'" },
+  { id: "brand-voice", label: "Match my brand voice from profile", text: "Match the voice and signature notes from my agent profile exactly" },
+  { id: "one-ask", label: "One clear ask only", text: "Maximum one ask or call-to-action in the entire piece" },
+];
+
+// CRITERIA — output success markers
+window.CRITERIA_OPTIONS = [
+  { id: "hook-first", label: "Strong hook in first 8 words", text: "Open with a hook in the first 8 words that earns the next sentence" },
+  { id: "sensory-detail", label: "Include 1-2 specific sensory details", text: "Include 1-2 specific sensory details (a sound, a sightline, a moment) — never generic" },
+  { id: "varied-rhythm", label: "Varied sentence length and rhythm", text: "Use varied sentence length — short punchy lines mixed with longer ones for rhythm" },
+  { id: "soft-cta-end", label: "Soft, low-pressure CTA at the end", text: "End with a soft, low-pressure invitation — never a hard sell" },
+  { id: "feel-felt-found", label: "Use Feel-Felt-Found pattern", text: "Use the Feel-Felt-Found pattern: acknowledge the feeling, share what others have felt, explain what they found" },
+  { id: "ack-reframe-redirect", label: "Use Acknowledge-Reframe-Redirect", text: "Structure the response as Acknowledge → Reframe → Redirect" },
+  { id: "data-backed", label: "Back every claim with a data point", text: "Back every claim with a specific data point or comparable" },
+  { id: "subject-line-7", label: "Subject line under 7 words", text: "Subject line must be under 7 words — specific and curiosity-driving without being clickbait" },
+  { id: "scannable-format", label: "Scannable formatting (bullets, breaks)", text: "Use scannable formatting — line breaks, bullet points where appropriate, no walls of text" },
+  { id: "story-arc", label: "Clear narrative arc (setup → turn → payoff)", text: "Clear narrative arc — setup, turn, and payoff. Reads like a story, not a brochure" },
+];
+
+// CALL-TO-ACTION — what to produce
+window.CTA_OPTIONS = [
+  { id: "three-versions", label: "3 versions (warm / professional / short)", text: "Produce 3 versions: (1) warm and personal, (2) elevated and professional, (3) short and punchy for social use" },
+  { id: "subject-plus-body", label: "Subject line + full email body", text: "Produce the subject line and full email body, formatted ready to send" },
+  { id: "post-plus-hashtags", label: "Caption + hashtags + visual concept", text: "Produce: (1) the caption, (2) 5 relevant hashtags, (3) one suggested visual concept (photo, carousel, or short Reel idea)" },
+  { id: "script-plus-broll", label: "Full video script with B-roll notes", text: "Produce the full video script with B-roll suggestions in [brackets], pauses marked with em-dashes, and camera direction in (parentheses)" },
+  { id: "objection-responses", label: "3 objection responses + data + next question", text: "Produce: (1) 3 ways to respond to this objection, (2) the data point or story to back it up, (3) the next question to ask the client" },
+  { id: "full-flyer-kit", label: "Flyer + 3 social posts + door script", text: "Produce: (1) flyer headline and body copy, (2) 3 social posts (one per platform), (3) the agent's sign-in greeting script for the door" },
+  { id: "report-plus-summary", label: "Report + social summary + email subject", text: "Produce: (1) the full report, (2) a 2-sentence summary for social media, (3) an email subject line" },
+  { id: "nurture-sequence", label: "Multi-touch nurture sequence with branches", text: "Produce a numbered multi-touch sequence with day, channel, purpose, and full content for each touch — plus engagement-trigger branches" },
+  { id: "negotiation-letter", label: "Letter + phone talking points + BATNA", text: "Produce: (1) the email or letter to send, (2) talking points for a 5-minute phone call alternative, (3) the BATNA I should have ready" },
+  { id: "outreach-plus-followup", label: "Outreach + 5-day follow-up + call questions", text: "Produce: (1) the initial outreach message, (2) a follow-up to send if no response in 5 days, (3) 3 questions to ask if they accept the call" },
+];
+
+// RTF / CARE field options reuse character + cta + criteria libraries.
+// Map field key → option list
+window.FIELD_OPTIONS = {
+  context: window.CONTEXT_OPTIONS,
+  character: window.CHARACTER_OPTIONS,
+  role: window.CHARACTER_OPTIONS,
+  constraints: window.CONSTRAINTS_OPTIONS,
+  criteria: window.CRITERIA_OPTIONS,
+  cta: window.CTA_OPTIONS,
+  task: window.CTA_OPTIONS,
+  format: window.CRITERIA_OPTIONS,
+  action: window.CTA_OPTIONS,
+  result: window.CRITERIA_OPTIONS,
+};
+
+</script>
+<script>
+// ============================================================
+// Model adapters - format prompt per AI model
+// ============================================================
+
+window.adaptPrompt = function(model, framework, values, opts) {
+  const { tone, length, agentProfile, category } = opts || {};
+  const tones = window.TONES.find(t => t.id === tone);
+  const lens = window.LENGTHS.find(l => l.id === length);
+  const cat = window.CATEGORIES.find(c => c.id === category);
+
+  // Build agent profile block
+  let profileBlock = '';
+  if (agentProfile && (agentProfile.name || agentProfile.market || agentProfile.brokerage)) {
+    const lines = [];
+    if (agentProfile.name) lines.push(`Agent name: ${agentProfile.name}`);
+    if (agentProfile.brokerage) lines.push(`Brokerage: ${agentProfile.brokerage}`);
+    if (agentProfile.market) lines.push(`Market area: ${agentProfile.market}`);
+    if (agentProfile.years) lines.push(`Years in business: ${agentProfile.years}`);
+    if (agentProfile.specialty) lines.push(`Specialty: ${agentProfile.specialty}`);
+    if (agentProfile.signature) lines.push(`Signature voice notes: ${agentProfile.signature}`);
+    profileBlock = lines.join('\n');
+  }
+
+  const fw = window.FRAMEWORKS[framework];
+  const filled = fw.fields.filter(f => values[f.key] && values[f.key].trim());
+
+  if (model.style === 'xml') {
+    // Claude prefers XML structure
+    let out = '';
+    if (profileBlock) {
+      out += `<agent_profile>\n${profileBlock}\n</agent_profile>\n\n`;
+    }
+    if (cat) {
+      out += `<task_type>${cat.name} — ${cat.sub}</task_type>\n\n`;
+    }
+    filled.forEach(f => {
+      const tag = f.key.replace(/-/g, '_');
+      out += `<${tag}>\n${values[f.key].trim()}\n</${tag}>\n\n`;
+    });
+    if (tones) {
+      out += `<tone>\n${tones.name} — ${tones.desc}\n</tone>\n\n`;
+    }
+    if (lens) {
+      out += `<length>\n${lens.name} (${lens.desc})\n</length>\n\n`;
+    }
+    out += `<instructions>\nThink carefully about the requirements above. Produce output that exactly matches the criteria. If anything is ambiguous, ask one clarifying question before generating.\n</instructions>`;
+    return out.trim();
+  }
+
+  if (model.style === 'markdown') {
+    // ChatGPT / Copilot — markdown headers
+    let out = '';
+    if (cat) {
+      out += `# ${cat.name}\n\n`;
+    }
+    if (profileBlock) {
+      out += `## About Me\n${profileBlock}\n\n`;
+    }
+    out += `## Framework: ${fw.name}\n${fw.tagline}\n\n`;
+    filled.forEach(f => {
+      out += `### ${f.label}\n${values[f.key].trim()}\n\n`;
+    });
+    if (tones || lens) {
+      out += `### Style\n`;
+      if (tones) out += `- **Tone:** ${tones.name} — ${tones.desc}\n`;
+      if (lens) out += `- **Length:** ${lens.name} (${lens.desc})\n`;
+      out += `\n`;
+    }
+    out += `---\n\nGenerate the output now. Match every constraint above. If anything is ambiguous, ask one clarifying question first.`;
+    return out.trim();
+  }
+
+  // Structured (Gemini / Perplexity) — numbered sections
+  let out = '';
+  if (cat) {
+    out += `**TASK TYPE:** ${cat.name} — ${cat.sub}\n\n`;
+  }
+  if (profileBlock) {
+    out += `**AGENT BACKGROUND:**\n${profileBlock}\n\n`;
+  }
+  out += `**FRAMEWORK:** ${fw.name} — ${fw.tagline}\n\n`;
+  filled.forEach((f, i) => {
+    out += `**${i + 1}. ${f.label.toUpperCase()}**\n${values[f.key].trim()}\n\n`;
+  });
+  if (tones) out += `**TONE:** ${tones.name} — ${tones.desc}\n\n`;
+  if (lens) out += `**LENGTH:** ${lens.name} (${lens.desc})\n\n`;
+  out += `**INSTRUCTIONS:** Follow the framework precisely. Match the tone and length. If anything above is unclear, ask one clarifying question before producing the output.`;
+  return out.trim();
+};
+
+// Token estimator (rough: ~4 chars / token for English)
+window.estimateTokens = function(text) {
+  if (!text) return 0;
+  return Math.ceil(text.length / 4);
+};
+
+// Highlight prompt for preview
+window.highlightPrompt = function(text) {
+  if (!text) return '';
+  // escape HTML
+  let html = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+  // XML tags
+  html = html.replace(/(&lt;\/?[a-z_]+&gt;)/g, '<span class="tag-open">$1</span>');
+  // Markdown headers
+  html = html.replace(/^(#{1,3})\s+(.+)$/gm, '<span class="heading">$1 $2</span>');
+  // **BOLD**
+  html = html.replace(/\*\*([^*]+)\*\*/g, '<span class="heading">$1</span>');
+  // {variables}
+  html = html.replace(/(\{[a-z_]+\})/g, '<span class="var">$1</span>');
+  return html;
+};
+
+</script>
+<script type="text/babel">
+// ============================================================
+// Icons — inline SVG components
+// ============================================================
+
+const Icon = ({ name, size = 16, color }) => {
+  const s = size;
+  const props = { width: s, height: s, viewBox: '0 0 24 24', fill: 'none', stroke: color || 'currentColor', strokeWidth: 1.75, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  const paths = {
+    home: <><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></>,
+    social: <><circle cx="12" cy="12" r="3"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><circle cx="6" cy="18" r="2"/><line x1="8" y1="7" x2="10" y2="11"/><line x1="16" y1="7" x2="14" y2="11"/><line x1="14" y1="13" x2="16" y2="17"/><line x1="10" y1="13" x2="8" y2="17"/></>,
+    email: <><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></>,
+    scripts: <><path d="M5 3h11l3 3v15a0 0 0 0 1 0 0H5z"/><path d="M9 9h7"/><path d="M9 13h7"/><path d="M9 17h4"/></>,
+    flyer: <><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h6"/><circle cx="12" cy="12" r="2"/><path d="M9 17h6"/></>,
+    chart: <><path d="M3 21V5"/><path d="M3 21h18"/><rect x="6" y="13" width="3" height="6"/><rect x="11" y="9" width="3" height="10"/><rect x="16" y="5" width="3" height="14"/></>,
+    video: <><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></>,
+    doc: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 14h6"/><path d="M9 18h4"/></>,
+    nurture: <><path d="M12 21s-7-4.5-7-11a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 6.5-7 11-7 11z"/></>,
+    team: <><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 2.5-5 6-5s6 2 6 5"/><path d="M15 19c0-2.5 1.5-4 4-4 1.5 0 3 1 3 4"/></>,
+    deck: <><rect x="3" y="4" width="18" height="13" rx="1.5"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="15" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></>,
+    timeline: <><line x1="4" y1="12" x2="20" y2="12"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 14v4"/><path d="M12 4v6"/><path d="M18 14v4"/></>,
+    inspect: <><circle cx="11" cy="11" r="6"/><line x1="20" y1="20" x2="15.5" y2="15.5"/><path d="M8 11h6"/><path d="M11 8v6"/></>,
+    brand: <><path d="M12 2l2.5 5.5L20 9l-4 4 1 6-5-2.5L7 19l1-6-4-4 5.5-1.5z"/></>,
+    audience: <><circle cx="12" cy="8" r="3"/><circle cx="5" cy="11" r="2"/><circle cx="19" cy="11" r="2"/><path d="M6 20c0-3 3-5 6-5s6 2 6 5"/><path d="M2 18c0-2 1.5-3 3-3"/><path d="M22 18c0-2-1.5-3-3-3"/></>,
+    drip: <><path d="M12 3l5 9a5 5 0 1 1-10 0z"/><path d="M9 18h6"/><path d="M10 21h4"/></>,
+    intake: <><rect x="5" y="3" width="14" height="18" rx="1.5"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></>,
+    showing: <><path d="M3 3l18 6-7 3-3 7z"/><circle cx="11" cy="11" r="2"/></>,
+    luxury: <><path d="M3 8l3 12h12l3-12"/><path d="M3 8l9-5 9 5"/><path d="M9 8l3-5 3 5"/></>,
+    star: <><polygon points="12 2 14.5 8.5 21.5 9 16 13.5 17.5 20.5 12 17 6.5 20.5 8 13.5 2.5 9 9.5 8.5 12 2"/></>,
+    starFill: <><polygon points="12 2 14.5 8.5 21.5 9 16 13.5 17.5 20.5 12 17 6.5 20.5 8 13.5 2.5 9 9.5 8.5 12 2" fill="currentColor"/></>,
+    history: <><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v5l3 2"/></>,
+    book: <><path d="M4 4v16a2 2 0 0 0 2 2h14V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 4h14"/></>,
+    user: <><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 4-7 8-7s8 2.5 8 7"/></>,
+    copy: <><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></>,
+    send: <><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></>,
+    sparkles: <><path d="M12 3v3"/><path d="M12 18v3"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M5.6 5.6l2 2"/><path d="M16.4 16.4l2 2"/><path d="M5.6 18.4l2-2"/><path d="M16.4 7.6l2-2"/><circle cx="12" cy="12" r="3"/></>,
+    download: <><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M3 21h18"/></>,
+    share: <><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><line x1="8.5" y1="10.5" x2="15.5" y2="7"/><line x1="8.5" y1="13.5" x2="15.5" y2="17"/></>,
+    trash: <><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M5 6l1 14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-14"/></>,
+    x: <><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></>,
+    check: <><polyline points="20 6 9 17 4 12"/></>,
+    plus: <><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>,
+    settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></>,
+    refresh: <><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></>,
+  };
+  return <svg {...props}>{paths[name] || null}</svg>;
+};
+
+window.Icon = Icon;
+
+</script>
+<script type="text/babel">
+// ============================================================
+// FieldPicker — dropdown with multi-select + "other" support
+// ============================================================
+const { useState, useRef, useEffect } = React;
+
+const FieldPicker = ({ fieldKey, currentValue, onApply }) => {
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState(new Set());
+  const [otherText, setOtherText] = useState('');
+  const ref = useRef(null);
+
+  const options = window.FIELD_OPTIONS[fieldKey] || [];
+
+  useEffect(() => {
+    if (!open) return;
+    const onClick = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    document.addEventListener('mousedown', onClick);
+    return () => document.removeEventListener('mousedown', onClick);
+  }, [open]);
+
+  if (options.length === 0) return null;
+
+  const toggle = (id) => {
+    const next = new Set(selected);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setSelected(next);
+  };
+
+  const apply = () => {
+    const picks = options.filter(o => selected.has(o.id)).map(o => o.text);
+    if (otherText.trim()) picks.push(otherText.trim());
+    if (picks.length === 0) { setOpen(false); return; }
+
+    let combined;
+    if (fieldKey === 'character' || fieldKey === 'role') {
+      // Persona: "You are X and Y…"
+      const joined = picks.length === 1
+        ? picks[0]
+        : picks.slice(0, -1).join(', ') + ', and ' + picks[picks.length - 1];
+      combined = `You are ${joined}.`;
+    } else if (fieldKey === 'context') {
+      combined = picks.join('. ') + '.';
+    } else {
+      // Constraints / criteria / cta — bullet list
+      combined = picks.map(p => `• ${p}`).join('\n');
+    }
+
+    // Append to existing value if there's already text, else replace
+    const trimmed = (currentValue || '').trim();
+    const final = trimmed
+      ? `${trimmed}\n\n${combined}`
+      : combined;
+
+    onApply(final);
+    setSelected(new Set());
+    setOtherText('');
+    setOpen(false);
+  };
+
+  const isMulti = fieldKey !== 'character' && fieldKey !== 'role'
+    ? true
+    : true; // always allow multi (e.g. "Social media influencer AND marketing manager")
+
+  return (
+    <div className="picker-wrap" ref={ref}>
+      <button
+        className="picker-trigger"
+        onClick={() => setOpen(!open)}
+        type="button"
+      >
+        <Icon name="plus" size={12}/>
+        Pick from library
+        {selected.size > 0 && <span className="picker-count">{selected.size}</span>}
+      </button>
+
+      {open && (
+        <div className="picker-dropdown">
+          <div className="picker-head">
+            <div className="picker-head-title">
+              {fieldKey === 'character' || fieldKey === 'role' ? 'Pick one or more personas' :
+               fieldKey === 'context' ? 'Pick a situation' :
+               'Pick one or more — combines into your prompt'}
+            </div>
+            <div className="picker-head-sub">
+              {selected.size > 0 || otherText.trim()
+                ? `${selected.size + (otherText.trim() ? 1 : 0)} selected`
+                : 'Multi-select supported'}
+            </div>
+          </div>
+
+          <div className="picker-list">
+            {options.map(opt => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`picker-option ${selected.has(opt.id) ? 'sel' : ''}`}
+                onClick={() => toggle(opt.id)}
+              >
+                <div className="picker-check">
+                  {selected.has(opt.id) && <Icon name="check" size={11}/>}
+                </div>
+                <div className="picker-option-text">
+                  <div className="picker-option-label">{opt.label}</div>
+                  {opt.desc && <div className="picker-option-desc">{opt.desc}</div>}
+                </div>
+              </button>
+            ))}
+
+            <div className="picker-other">
+              <div className="picker-other-label">Other (custom)</div>
+              <input
+                className="picker-other-input"
+                value={otherText}
+                onChange={(e) => setOtherText(e.target.value)}
+                placeholder={fieldKey === 'character' || fieldKey === 'role'
+                  ? 'e.g. a concierge who specializes in waterfront properties'
+                  : 'Type your own option…'}
+                onKeyDown={(e) => { if (e.key === 'Enter') apply(); }}
+              />
+            </div>
+          </div>
+
+          <div className="picker-foot">
+            <button className="btn btn-ghost" type="button" onClick={() => setOpen(false)} style={{padding:'7px 12px', fontSize:12}}>Cancel</button>
+            <button
+              className="btn btn-primary"
+              type="button"
+              onClick={apply}
+              disabled={selected.size === 0 && !otherText.trim()}
+              style={{padding:'7px 14px', fontSize:12}}
+            >
+              <Icon name="check" size={12}/> Add to field
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+window.FieldPicker = FieldPicker;
+
+</script>
+<script type="text/babel">
+// ============================================================
+// Modal components: Profile, History, Examples, Improve
+// ============================================================
+
+const { useState, useEffect } = React;
+
+// ====== Profile Modal ======
+const ProfileModal = ({ profile, onSave, onClose }) => {
+  const [form, setForm] = useState(profile || {});
+  const update = (k, v) => setForm({ ...form, [k]: v });
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3 className="modal-title">Agent Profile</h3>
+          <button className="icon-btn" onClick={onClose}><Icon name="x"/></button>
+        </div>
+        <div className="modal-body">
+          <p style={{color:'var(--text-muted)', marginTop:0, fontSize:13}}>
+            Saved to your browser. This auto-fills into every prompt so the AI knows who you are and what market you serve.
+          </p>
+          <div className="form-row">
+            <label>Your name</label>
+            <input className="form-input" value={form.name||''} onChange={e=>update('name',e.target.value)} placeholder="Kevin Allen Jones"/>
+          </div>
+          <div className="form-row">
+            <label>Brokerage</label>
+            <input className="form-input" value={form.brokerage||''} onChange={e=>update('brokerage',e.target.value)} placeholder="Keller Williams Memorial"/>
+          </div>
+          <div className="form-row">
+            <label>Primary market area</label>
+            <input className="form-input" value={form.market||''} onChange={e=>update('market',e.target.value)} placeholder="Houston, TX — Memorial / Spring Branch"/>
+          </div>
+          <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:14}}>
+            <div className="form-row">
+              <label>Years in business</label>
+              <input className="form-input" value={form.years||''} onChange={e=>update('years',e.target.value)} placeholder="10"/>
+            </div>
+            <div className="form-row">
+              <label>Specialty</label>
+              <input className="form-input" value={form.specialty||''} onChange={e=>update('specialty',e.target.value)} placeholder="Luxury / Relocation / First-time buyers"/>
+            </div>
+          </div>
+          <div className="form-row">
+            <label>Voice & signature notes</label>
+            <textarea className="form-input" style={{minHeight:80, resize:'vertical'}} value={form.signature||''} onChange={e=>update('signature',e.target.value)} placeholder="Warm but direct. I value clarity over cleverness. I sign off with 'Talk soon — K.'"/>
+          </div>
+        </div>
+        <div className="modal-foot">
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" onClick={() => onSave(form)}>Save Profile</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ====== History Modal ======
+const HistoryModal = ({ items, onLoad, onDelete, onToggleStar, onClose }) => {
+  const [filter, setFilter] = useState('all');
+  const filtered = filter === 'starred' ? items.filter(i => i.starred) : items;
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal modal-large" onClick={e => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3 className="modal-title">Saved Prompts</h3>
+          <button className="icon-btn" onClick={onClose}><Icon name="x"/></button>
+        </div>
+        <div style={{padding:'0 24px', borderBottom:'1px solid var(--border)', display:'flex', gap:4}}>
+          <button onClick={()=>setFilter('all')} style={{padding:'10px 16px', fontSize:13, fontWeight:500, color: filter==='all'?'var(--text)':'var(--text-muted)', borderBottom: filter==='all' ? '2px solid var(--gold)' : '2px solid transparent'}}>All ({items.length})</button>
+          <button onClick={()=>setFilter('starred')} style={{padding:'10px 16px', fontSize:13, fontWeight:500, color: filter==='starred'?'var(--text)':'var(--text-muted)', borderBottom: filter==='starred' ? '2px solid var(--gold)' : '2px solid transparent'}}>Starred ({items.filter(i=>i.starred).length})</button>
+        </div>
+        <div className="modal-body">
+          {filtered.length === 0 ? (
+            <div className="empty-state">
+              <div className="empty-state-icon"><Icon name="history" size={24}/></div>
+              <div style={{fontWeight:600, color:'var(--text)', marginBottom:4}}>No saved prompts yet</div>
+              <div style={{fontSize:13}}>Click "Save" on any prompt to keep it for later.</div>
+            </div>
+          ) : filtered.map(item => (
+            <div key={item.id} className="history-item" onClick={() => { onLoad(item); onClose(); }}>
+              <div className="history-item-content">
+                <div className="history-item-title">{item.title || 'Untitled prompt'}</div>
+                <div className="history-item-meta">
+                  <span>{item.categoryName}</span>
+                  <span>·</span>
+                  <span>{item.frameworkName}</span>
+                  <span>·</span>
+                  <span>{new Date(item.createdAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+              <div className="history-actions">
+                <button className={`icon-btn star-btn ${item.starred?'active':''}`} onClick={e => { e.stopPropagation(); onToggleStar(item.id); }}>
+                  <Icon name={item.starred ? 'starFill' : 'star'} size={16}/>
+                </button>
+                <button className="icon-btn" onClick={e => { e.stopPropagation(); if (confirm('Delete this prompt?')) onDelete(item.id); }}>
+                  <Icon name="trash" size={16}/>
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ====== Examples Modal ======
+const EXAMPLES_LIBRARY = [
+  { id: 'ex1', categoryId: 'listing', title: 'Luxury home — sensory listing', desc: 'Editorial copy for a $1M+ home with strong sensory hooks.', preset: { context: "I'm listing a custom 5BR/4.5BA home at 12 Oakwood Lane in Memorial. $1.485M. Pool, wine room, walnut floors throughout, 0.4 acre treed lot. Original owner, exceptional maintenance.", character: "You are a luxury real estate copywriter who has written for Architectural Digest. You write sensory, story-driven prose — never feature-list copy.", constraints: "Under 175 words. No 'must-see' or 'gem'. Fair Housing compliant. Maximum 3 short paragraphs. No emojis or exclamation points.", criteria: "Open with a single specific sensory image. Move from threshold → primary spaces → outdoor. End with one line about the neighborhood.", cta: "Write 3 versions: editorial, warm, and short-form." } },
+  { id: 'ex2', categoryId: 'social', title: 'Just-listed Instagram post', desc: 'Personal, story-led, 5 hashtags, post + caption.', preset: { context: "I just listed 1428 Birch Ave in The Woodlands. 4BR/3BA, $675k. The seller is moving for a job in Austin after 12 years here. The home backs to a greenbelt.", character: "You write social posts that feel like a real person, not a brokerage. Insightful, generous, never thirsty.", constraints: "Under 130 words. Maximum 5 hashtags. No 'JUST LISTED!!' caps. Use line breaks for rhythm.", criteria: "Hook in the first 8 words. One specific story detail. End with a question.", cta: "Write 3 caption variations + 5 hashtags + 1 visual concept." } },
+  { id: 'ex3', categoryId: 'email', title: 'Buyer follow-up after first showing', desc: 'Warm, low-pressure, opens conversation.', preset: { context: "I showed Maya and James (first-time buyers, 30s, $475k budget) three homes yesterday in Cypress. They liked the second one but mentioned HOA concerns. They said they'd 'think it over.'", character: "You write like a thoughtful friend, not a salesperson. Lead with care. Never use 'just checking in.'", constraints: "Under 100 words. No 'I hope this finds you well'. Plain English. Subject line under 7 words. One ask max.", criteria: "Address HOA concern directly with a useful fact. Suggest a low-pressure next step.", cta: "Write the subject line, full email, and a 2-line follow-up to send 4 days later." } },
+  { id: 'ex4', categoryId: 'scripts', title: 'Seller pricing objection script', desc: 'Empathy-first response to "We want to list higher."', preset: { context: "Seller wants to list at $750k. CMA supports $695k. They've been in the home 18 years and over-renovated for the neighborhood. Market: 30 days on market average, 2.5 months supply.", character: "You are a top-producing real estate coach. You acknowledge before reframing. You never argue.", constraints: "No high-pressure language. No 'now is the best time' spin. Stay under 200 words. Acknowledge the emotional reality first.", criteria: "Use Acknowledge → Reframe → Redirect. Provide 2-3 conversational variations.", cta: "Provide 3 ways to respond, the data point that backs it up, and the next question to ask." } },
+  { id: 'ex5', categoryId: 'video', title: 'Reel: 3 things buyers miss', desc: 'Short hook-first script with B-roll notes.', preset: { context: "I want to film a 45-second Reel called '3 things buyers miss on showings.' My audience is first-time buyers in Houston suburbs.", character: "You write conversationally. Short sentences. Strong hooks. No throat-clearing.", constraints: "45 seconds max. Hook in 3 seconds. No 'Hey guys, welcome back'. Match Reel pacing.", criteria: "Hook + 3 quick payoffs + CTA. Mark B-roll in [brackets].", cta: "Full script + B-roll notes + caption." } },
+  { id: 'ex6', categoryId: 'market', title: 'Monthly neighborhood report', desc: 'Translates raw numbers into a story for clients.', preset: { context: "I want to write the April 2026 report for Cinco Ranch (Katy, TX). Median sale price: $612k (up 3.2% YoY). Days on market: 28 (down from 41 last year). Inventory: 2.1 months. Closed sales: 47.", character: "You translate data into stories normal people care about. Newsletter editor, not Wall Street analyst.", constraints: "Don't editorialize beyond the data. No 'best time to buy/sell.' Under 350 words.", criteria: "Lead with the most important number. Compare to last month and last year. End with 'what this means' for buyers and sellers.", cta: "Full report + 2-sentence social summary + email subject line." } },
+  { id: 'ex7', categoryId: 'nurture', title: '90-day buyer nurture (lost lead)', desc: 'Multi-touch plan to re-engage a paused buyer.', preset: { context: "Building a 90-day re-engagement sequence for buyer leads who paused their search 60+ days ago. Most paused due to rates or burnout. My differentiator: I don't push; I educate.", character: "Lifecycle marketer for top 1% of agents. Writes like a friend, not a CRM blast.", constraints: "No 'Are you still looking?' emails. Each touch must give value first. Vary channel. Realistic spacing.", criteria: "Map each touch: day, channel, purpose, full content, branch logic.", cta: "Full sequence as a numbered plan with engagement-trigger branches." } },
+  { id: 'ex8', categoryId: 'openhouse', title: 'Saturday open house promo kit', desc: 'Flyer copy + 3 platform-specific posts.', preset: { context: "Open house Saturday 1-3pm at 2107 Heather Glen, Spring TX. 3BR/2BA, $385k, recently renovated kitchen. Target: first-time buyers and young families.", character: "Real estate marketer balancing professional info with inviting emotion.", constraints: "No 'OPEN HOUSE!!!' caps. No 'WOW' headlines. Flyer under 100 words. Include logistics.", criteria: "Headline under 8 words. Sub-head with neighborhood. 3 bullet features. Soft invitation.", cta: "Flyer + 3 social posts (IG/FB/LinkedIn) + agent door-greeting script." } },
+];
+
+const ExamplesModal = ({ onLoad, onClose }) => {
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal modal-large" onClick={e => e.stopPropagation()}>
+        <div className="modal-head">
+          <div>
+            <h3 className="modal-title">Example Library</h3>
+            <div style={{fontSize:12, color:'var(--text-muted)', marginTop:4}}>
+              Pre-built prompts. Pick one to load it as your starting point.
+            </div>
+          </div>
+          <button className="icon-btn" onClick={onClose}><Icon name="x"/></button>
+        </div>
+        <div className="modal-body">
+          <div className="example-grid">
+            {EXAMPLES_LIBRARY.map(ex => {
+              const cat = window.CATEGORIES.find(c => c.id === ex.categoryId);
+              return (
+                <button key={ex.id} className="example-card" onClick={() => { onLoad(ex); onClose(); }}>
+                  <div className="example-card-cat">{cat?.name}</div>
+                  <div className="example-card-title">{ex.title}</div>
+                  <div className="example-card-desc">{ex.desc}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ====== Save Prompt Modal ======
+const SaveModal = ({ initialTitle, onSave, onClose }) => {
+  const [title, setTitle] = useState(initialTitle || '');
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-head">
+          <h3 className="modal-title">Save Prompt</h3>
+          <button className="icon-btn" onClick={onClose}><Icon name="x"/></button>
+        </div>
+        <div className="modal-body">
+          <div className="form-row">
+            <label>Name this prompt</label>
+            <input
+              className="form-input"
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              placeholder="e.g. Cinco Ranch listing — luxury voice"
+              autoFocus
+              onKeyDown={e => e.key === 'Enter' && title.trim() && onSave(title.trim())}
+            />
+          </div>
+        </div>
+        <div className="modal-foot">
+          <button className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button className="btn btn-primary" disabled={!title.trim()} onClick={() => onSave(title.trim())}>Save</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+Object.assign(window, { ProfileModal, HistoryModal, ExamplesModal, SaveModal });
+
+</script>
+<script type="text/babel">
+// ============================================================
+// AI Prompt Builder — Main App
+// ============================================================
+
+const { useState, useEffect, useMemo, useRef } = React;
+
+const STORAGE_KEYS = {
+  profile: 'mindshare_pb_profile',
+  history: 'mindshare_pb_history',
+  state: 'mindshare_pb_state',
+};
+
+const loadJSON = (k, fallback) => {
+  try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
+  catch { return fallback; }
+};
+const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+const App = () => {
+  // ---- persistent state
+  const initialState = loadJSON(STORAGE_KEYS.state, {});
+  const [modelId, setModelId] = useState(initialState.modelId || 'chatgpt');
+  const [frameworkId, setFrameworkId] = useState(initialState.frameworkId || '5c');
+  const [categoryId, setCategoryId] = useState(initialState.categoryId || 'listing');
+  const [tone, setTone] = useState(initialState.tone || 'warm');
+  const [length, setLength] = useState(initialState.length || 'medium');
+  const [values, setValues] = useState(initialState.values || {});
+
+  const [profile, setProfile] = useState(loadJSON(STORAGE_KEYS.profile, {}));
+  const [history, setHistory] = useState(loadJSON(STORAGE_KEYS.history, []));
+
+  const [showProfile, setShowProfile] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [showExamples, setShowExamples] = useState(false);
+  const [showSave, setShowSave] = useState(false);
+  const [toasts, setToasts] = useState([]);
+
+  // ---- persist
+  useEffect(() => {
+    saveJSON(STORAGE_KEYS.state, { modelId, frameworkId, categoryId, tone, length, values });
+  }, [modelId, frameworkId, categoryId, tone, length, values]);
+  useEffect(() => { saveJSON(STORAGE_KEYS.profile, profile); }, [profile]);
+  useEffect(() => { saveJSON(STORAGE_KEYS.history, history); }, [history]);
+
+  // ---- derived
+  const model = window.MODELS.find(m => m.id === modelId);
+  const framework = window.FRAMEWORKS[frameworkId];
+  const category = window.CATEGORIES.find(c => c.id === categoryId);
+
+  const builtPrompt = useMemo(() => {
+    return window.adaptPrompt(model, frameworkId, values, {
+      tone, length, agentProfile: profile, category: categoryId,
+    });
+  }, [model, frameworkId, values, tone, length, profile, categoryId]);
+
+  const tokens = window.estimateTokens(builtPrompt);
+  const words = builtPrompt.split(/\s+/).filter(Boolean).length;
+  const filledRequired = framework.fields.filter(f => f.required).every(f => values[f.key] && values[f.key].trim());
+
+  // ---- toast helper
+  const toast = (msg, icon = 'check') => {
+    const id = Date.now() + Math.random();
+    setToasts(t => [...t, { id, msg, icon }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 2600);
+  };
+
+  // ---- handlers
+  const updateValue = (key, val) => setValues(v => ({ ...v, [key]: val }));
+
+  const insertVar = (fieldKey, variable) => {
+    const cur = values[fieldKey] || '';
+    setValues(v => ({ ...v, [fieldKey]: (cur + (cur && !cur.endsWith(' ') ? ' ' : '') + variable) }));
+  };
+
+  const loadStarter = () => {
+    if (!category?.starter) return;
+    const s = category.starter;
+    setFrameworkId(s.framework);
+    setTone(s.tone);
+    setLength(s.length);
+    setValues(s.values);
+    toast(`Loaded "${category.name}" starter`);
+  };
+
+  const clearForm = () => {
+    if (!confirm('Clear all fields?')) return;
+    setValues({});
+    toast('Cleared', 'refresh');
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(builtPrompt);
+      toast(`Copied for ${model.name}`);
+    } catch {
+      toast('Copy failed — select and copy manually');
+    }
+  };
+
+  const handleSend = async () => {
+    try { await navigator.clipboard.writeText(builtPrompt); } catch {}
+    window.open(model.url, '_blank', 'noopener');
+    toast(`Copied & opened ${model.name}`, 'send');
+  };
+
+  const handleSaveHistory = (title) => {
+    const item = {
+      id: 'p_' + Date.now(),
+      title,
+      modelId, frameworkId, categoryId, tone, length, values,
+      categoryName: category?.name,
+      frameworkName: framework.name,
+      createdAt: Date.now(),
+      starred: false,
+    };
+    setHistory(h => [item, ...h]);
+    setShowSave(false);
+    toast('Saved to library', 'star');
+  };
+
+  const handleLoadHistory = (item) => {
+    setModelId(item.modelId);
+    setFrameworkId(item.frameworkId);
+    setCategoryId(item.categoryId);
+    setTone(item.tone);
+    setLength(item.length);
+    setValues(item.values);
+    toast('Loaded prompt');
+  };
+
+  const toggleStar = (id) => {
+    setHistory(h => h.map(i => i.id === id ? { ...i, starred: !i.starred } : i));
+  };
+  const deleteItem = (id) => setHistory(h => h.filter(i => i.id !== id));
+
+  const handleExportPDF = () => {
+    const w = window.open('', '_blank');
+    const safe = builtPrompt.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    w.document.write(`<!doctype html><html><head><title>${category?.name || 'Prompt'} — Mindshare</title>
+      <style>
+        body{font-family:'Inter',system-ui,sans-serif;max-width:780px;margin:40px auto;padding:0 30px;color:#0A1628;}
+        h1{font-family:'Plus Jakarta Sans',sans-serif;border-bottom:2px solid #C9A961;padding-bottom:10px;}
+        .meta{font-size:12px;color:#666;margin-bottom:20px;}
+        pre{font-family:ui-monospace,SFMono-Regular,monospace;font-size:11.5px;line-height:1.65;background:#f7f4ed;padding:18px;border-radius:8px;white-space:pre-wrap;border-left:3px solid #C9A961;}
+        .footer{margin-top:30px;padding-top:14px;border-top:1px solid #ddd;font-size:11px;color:#888;}
+        @media print { body{margin:20px;} }
+      </style></head><body>
+      <h1>${category?.name || 'AI Prompt'}</h1>
+      <div class="meta">For: <b>${model.name}</b> · Framework: <b>${framework.name}</b> · Generated ${new Date().toLocaleDateString()}</div>
+      <pre>${safe}</pre>
+      <div class="footer">Built with Mindshare AI Prompt Builder · kevinallenjones@kw.com</div>
+      <script>setTimeout(()=>window.print(),300);<\/script>
+      </body></html>`);
+    w.document.close();
+    toast('Opening print view…', 'download');
+  };
+
+  const handleShare = async () => {
+    const data = btoa(unescape(encodeURIComponent(JSON.stringify({ m: modelId, f: frameworkId, c: categoryId, t: tone, l: length, v: values }))));
+    const url = `${location.origin}${location.pathname}#p=${data}`;
+    try { await navigator.clipboard.writeText(url); toast('Share link copied', 'share'); }
+    catch { prompt('Copy this link:', url); }
+  };
+
+  // ---- load shared prompt from hash
+  useEffect(() => {
+    if (location.hash.startsWith('#p=')) {
+      try {
+        const raw = decodeURIComponent(escape(atob(location.hash.slice(3))));
+        const o = JSON.parse(raw);
+        if (o.m) setModelId(o.m);
+        if (o.f) setFrameworkId(o.f);
+        if (o.c) setCategoryId(o.c);
+        if (o.t) setTone(o.t);
+        if (o.l) setLength(o.l);
+        if (o.v) setValues(o.v);
+        history.replaceState(null, '', location.pathname);
+        toast('Loaded shared prompt');
+      } catch {}
+    }
+  }, []);
+
+  const profileInitials = (profile?.name || 'A').split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
+
+  return (
+    <>
+      {/* ===== TOP BAR ===== */}
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-logo">M</div>
+          <div className="brand-text">
+            <span>Mindshare</span>
+            <small>AI Prompt Builder</small>
+          </div>
+        </div>
+
+        <div className="topbar-divider"/>
+
+        <div className="model-tabs">
+          {window.MODELS.map(m => (
+            <button key={m.id} className={`model-tab ${m.id===modelId?'active':''}`} onClick={()=>setModelId(m.id)} title={m.note}>
+              <div className="model-glyph" style={{background:m.color}}>{m.glyph}</div>
+              <div style={{display:'flex', flexDirection:'column', alignItems:'flex-start', lineHeight:1.15}}>
+                <span className="model-name">{m.name}</span>
+                <span className="model-sub">{m.sub}</span>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        <div className="topbar-spacer"/>
+
+        <div className="topbar-actions">
+          <button className="icon-btn" onClick={()=>setShowExamples(true)} title="Example library"><Icon name="book"/></button>
+          <button className="icon-btn" onClick={()=>setShowHistory(true)} title="Saved prompts"><Icon name="history"/></button>
+          <button className="profile-chip" onClick={()=>setShowProfile(true)}>
+            <div className="profile-avatar">{profileInitials}</div>
+            <span className="profile-chip-text">{profile?.name ? profile.name.split(' ')[0] : 'Set up profile'}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* ===== APP SHELL ===== */}
+      <div className="shell">
+        {/* SIDEBAR */}
+        <aside className="sidebar">
+          <div className="sidebar-section">
+            <div className="sidebar-label">Framework</div>
+            {Object.values(window.FRAMEWORKS).map(fw => (
+              <button key={fw.id} className={`framework-pill ${fw.id===frameworkId?'active':''}`} onClick={()=>setFrameworkId(fw.id)}>
+                <div className="framework-pill-name">{fw.name}</div>
+                <div className="framework-pill-tag">{fw.tagline}</div>
+              </button>
+            ))}
+          </div>
+
+          <div className="sidebar-section">
+            <div className="sidebar-label">Use Case</div>
+            {window.CATEGORIES.map(c => (
+              <button key={c.id} className={`cat-item ${c.id===categoryId?'active':''}`} onClick={()=>setCategoryId(c.id)}>
+                <div className="cat-icon"><Icon name={c.icon} size={15}/></div>
+                <div style={{flex:1, minWidth:0}}>
+                  <div style={{whiteSpace:'nowrap', overflow:'hidden', textOverflow:'ellipsis'}}>{c.name}</div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        {/* EDITOR */}
+        <main className="editor">
+          <div className="editor-header">
+            <div className="editor-eyebrow">{framework.name} · {model.name}</div>
+            <h1 className="editor-title">{category.name}</h1>
+            <div className="editor-sub">{framework.description}</div>
+          </div>
+
+          {/* Quick actions row */}
+          <div style={{display:'flex', gap:10, marginBottom:20, flexWrap:'wrap'}}>
+            <button className="btn btn-secondary" onClick={loadStarter} style={{padding:'9px 14px', fontSize:12}}>
+              <Icon name="sparkles" size={14}/> Load {category.name} starter
+            </button>
+            <button className="btn btn-ghost" onClick={()=>setShowExamples(true)} style={{padding:'9px 14px', fontSize:12}}>
+              <Icon name="book" size={14}/> Browse examples
+            </button>
+            <button className="btn btn-ghost" onClick={clearForm} style={{padding:'9px 14px', fontSize:12}}>
+              <Icon name="refresh" size={14}/> Clear
+            </button>
+          </div>
+
+          {/* Tone + Length controls */}
+          <div className="controls-row">
+            <div className="control-group">
+              <label className="control-label">Tone</label>
+              <select className="control-select" value={tone} onChange={e=>setTone(e.target.value)}>
+                {window.TONES.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
+              </select>
+            </div>
+            <div className="control-group">
+              <label className="control-label">Length</label>
+              <select className="control-select" value={length} onChange={e=>setLength(e.target.value)}>
+                {window.LENGTHS.map(l => <option key={l.id} value={l.id}>{l.name} — {l.desc}</option>)}
+              </select>
+            </div>
+          </div>
+
+          {/* Framework fields */}
+          {framework.fields.map((f, i) => (
+            <div key={f.key} className="field-block">
+              <div className="field-head">
+                <div className="field-label">
+                  <span className="field-num">{i+1}</span>
+                  {f.label}
+                  {f.required && <span className="field-required">*</span>}
+                </div>
+              </div>
+              <div className="field-hint">{f.hint}</div>
+              <textarea
+                className="field-textarea"
+                rows={f.rows}
+                value={values[f.key] || ''}
+                onChange={e=>updateValue(f.key, e.target.value)}
+                placeholder={f.placeholder}
+              />
+              <div style={{marginTop:10}}>
+                <FieldPicker
+                  fieldKey={f.key}
+                  currentValue={values[f.key] || ''}
+                  onApply={(val) => updateValue(f.key, val)}
+                />
+              </div>
+              <div className="field-toolbar">
+                {window.VARIABLES.map(v => (
+                  <button key={v} className="var-chip" onClick={()=>insertVar(f.key, v)} title={`Insert ${v}`}>{v}</button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </main>
+
+        {/* PREVIEW */}
+        <aside className="preview">
+          <div className="preview-head">
+            <div className="preview-title">
+              <span className="live-dot"/>
+              Live Preview
+            </div>
+            <div className="preview-meta">
+              <span className="preview-stat">{words}w</span>
+              <span className="preview-stat">~{tokens} tok</span>
+            </div>
+          </div>
+
+          <div className="preview-body">
+            <pre className="preview-pre" dangerouslySetInnerHTML={{__html: window.highlightPrompt(builtPrompt) || '<span class="empty">Start filling in fields and your prompt builds here in real time…</span>'}}/>
+          </div>
+
+          {/* token bar */}
+          <div style={{padding:'0 20px 12px'}}>
+            <div style={{display:'flex', justifyContent:'space-between', fontSize:11, color:'var(--text-dim)', marginBottom:4}}>
+              <span>Estimated context</span>
+              <span style={{color: tokens > 4000 ? 'var(--danger)' : 'var(--text-muted)'}}>{tokens} / 4000</span>
+            </div>
+            <div className="token-bar">
+              <div className={`token-fill ${tokens>4000?'over':''}`} style={{width: `${Math.min(100, (tokens/4000)*100)}%`}}/>
+            </div>
+          </div>
+
+          <div className="preview-actions">
+            <button className="btn btn-secondary" onClick={handleCopy} disabled={!filledRequired}>
+              <Icon name="copy" size={14}/> Copy
+            </button>
+            <button className="btn btn-primary" onClick={handleSend} disabled={!filledRequired}>
+              <Icon name="send" size={14}/> Send to {model.name}
+            </button>
+          </div>
+          <div style={{padding:'0 20px 16px', display:'grid', gridTemplateColumns:'1fr 1fr', gap:8}}>
+            <button className="btn btn-ghost" onClick={()=>setShowSave(true)} disabled={!filledRequired} style={{padding:'9px', fontSize:12}}>
+              <Icon name="star" size={13}/> Save
+            </button>
+            <button className="btn btn-ghost" onClick={handleShare} disabled={!filledRequired} style={{padding:'9px', fontSize:12}}>
+              <Icon name="share" size={13}/> Share
+            </button>
+          </div>
+          <div style={{padding:'0 20px 16px'}}>
+            <button className="btn btn-ghost" onClick={handleExportPDF} disabled={!filledRequired} style={{padding:'9px', fontSize:12, width:'100%'}}>
+              <Icon name="download" size={13}/> Export to PDF
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      {/* ===== MODALS ===== */}
+      {showProfile && <ProfileModal profile={profile} onSave={(p)=>{setProfile(p); setShowProfile(false); toast('Profile saved');}} onClose={()=>setShowProfile(false)}/>}
+      {showHistory && <HistoryModal items={history} onLoad={handleLoadHistory} onDelete={deleteItem} onToggleStar={toggleStar} onClose={()=>setShowHistory(false)}/>}
+      {showExamples && <ExamplesModal onLoad={(ex)=>{
+        setCategoryId(ex.categoryId);
+        setFrameworkId('5c');
+        setValues(ex.preset);
+        toast(`Loaded "${ex.title}"`);
+      }} onClose={()=>setShowExamples(false)}/>}
+{showSave && <SaveModal initialTitle={`${category.name} — ${new Date().toLocaleDateString()}`} onSave={handleSaveHistory} onClose={()=>setShowSave(false)}/>}
+
+      {/* ===== TOASTS ===== */}
+      <div className="toast-stack">
+        {toasts.map(t => (
+          <div key={t.id} className="toast">
+            <div className="toast-icon"><Icon name={t.icon} size={12}/></div>
+            <span>{t.msg}</span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script>
+</body>
+</html>
